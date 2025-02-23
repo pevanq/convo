@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "expo-test",
-    "slug": "expo-test",
+    "name": "Convo",
+    "slug": "convo",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -10,7 +10,8 @@
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.pevanq.expotest"
+      "bundleIdentifier": "com.pevanq.expotest",
+      "icon": "./assets/images/icon.png"
     },
     "android": {
       "adaptiveIcon": {
