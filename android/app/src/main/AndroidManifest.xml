@@ -27,6 +27,7 @@
         <data android:scheme="myapp"/>
         <data android:scheme="com.pevanq.expotest"/>
         <data android:scheme="exp+expo-test"/>
+        <data android:scheme="exp+convo"/>
       </intent-filter>
     </activity>
   </application>

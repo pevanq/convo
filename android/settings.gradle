@@ -21,7 +21,7 @@ extensions.configure(com.facebook.react.ReactSettingsExtension) { ex ->
   }
 }
 
-rootProject.name = 'expo-test'
+rootProject.name = 'Convo'
 
 dependencyResolutionManagement {
   versionCatalogs {
