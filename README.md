@@ -1,50 +1,44 @@
-# Welcome to your Expo app 👋
+# Convo
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A React Native mobile application that enables real-time AI conversation using OpenAI's API through WebRTC.
 
-## Get started
+## Overview
 
-1. Install dependencies
+Convo is a mobile application built with React Native and Expo that provides a seamless interface for real-time audio conversations with OpenAI's GPT models. The app uses WebRTC to establish direct audio communication and processes transcripts in real-time.
 
-   ```bash
-   npm install
-   ```
+## Features
 
-2. Start the app
+- Real-time audio conversations with OpenAI's GPT models
+- WebRTC integration for low-latency audio streaming
+- Transcript display of conversations
+- Secure token handling through Supabase Edge Functions
+- Cross-platform support (iOS and Android)
+- Dark/light theme support
 
-   ```bash
-    npx expo start
-   ```
+## Technology Stack
 
-In the output, you'll find options to open the app in a
+- **React Native & Expo**: Core framework for cross-platform mobile development
+- **WebRTC**: For real-time audio communication
+- **OpenAI API**: Powers the AI conversation capabilities
+- **Supabase**: Backend for secure API token management
+- **TypeScript**: For type-safe code
+- **Expo Router**: For navigation and routing
+- **React Native Reanimated**: For smooth animations
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+convo/
+├── app/                  # Expo Router-based navigation
+│   ├── (tabs)/           # Tab-based navigation
+│   │   ├── _layout.tsx   # Tab layout configuration
+│   │   ├── index.tsx     # Home screen
+│   │   ├── explore.tsx   # Explore screen
+│   │   └── convo.tsx     # Main conversation screen
+├── components/           # Reusable UI components
+├── constants/            # App constants
+├── hooks/                # Custom React hooks
+├── supabase/             # Supabase edge functions
+│   └── functions/
+│       ├── _shared/      # Shared utilities
+│       └── token/        # Token generation edge function
+├── utils/                # Utility functions
+├── assets/               # Static assets
+└── README.md             # Project documentation
