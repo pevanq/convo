@@ -36,6 +36,5 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
-# native build 
-android/
-ios/
+# macOS files
+._*

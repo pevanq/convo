@@ -1,10 +1,36 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { SafeAreaView, StyleSheet, View, Text} from 'react-native';
+import { SafeAreaView, StyleSheet, View, Text, Platform } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { supabase } from '../../utils/supabase';
 import { Audio } from 'expo-av';
-import {mediaDevices, RTCPeerConnection, MediaStream, RTCView} from 'react-native-webrtc';
 import CustomButton from '../../components/CustomButton';
+
+// Import WebRTC components with proper error handling
+let mediaDevices, RTCPeerConnection, MediaStream, RTCView;
+try {
+  const WebRTC = require('react-native-webrtc-web-shim');
+  mediaDevices = WebRTC.mediaDevices;
+  RTCPeerConnection = WebRTC.RTCPeerConnection;
+  MediaStream = WebRTC.MediaStream;
+  RTCView = WebRTC.RTCView;
+} catch (error) {
+  console.error('Failed to load WebRTC components:', error);
+  // Provide fallback implementations if needed
+  RTCView = ({ style }) => <View style={style}><Text style={{color: '#fff'}}>WebRTC not available</Text></View>;
+  MediaStream = class MockMediaStream {};
+  RTCPeerConnection = class MockRTCPeerConnection {
+    addEventListener() {}
+    createDataChannel() { return { addEventListener() {} }; }
+    async createOffer() { return {}; }
+    async setLocalDescription() {}
+    async setRemoteDescription() {}
+    addTrack() {}
+    close() {}
+  };
+  mediaDevices = {
+    async getUserMedia() { return new MediaStream(); }
+  };
+}
 
 export default function ConvoScreen() {
   const [isSessionActive, setIsSessionActive] = useState(false);
@@ -151,27 +177,31 @@ export default function ConvoScreen() {
     <>
       <StatusBar style="light" />
       <SafeAreaView style={styles.container}>
-        <View>
+        <View style={styles.contentContainer}>
           {!isSessionActive ? (
             <CustomButton
-              title="Start"
+              title="Start Conversation"
               onPress={startSession}
               disabled={isSessionActive}
             />
           ) : (
             <CustomButton
-              title="Stop"
+              title="End Conversation"
               onPress={stopSession}
               disabled={!isSessionActive}
             />
           )}
-          <RTCView stream={remoteMediaStream.current} />
+          <RTCView stream={remoteMediaStream.current} style={styles.rtcView}>
+            <View style={styles.rtcViewContent} />
+          </RTCView>
         </View>
-        <Text style={styles.text}>{transcript}</Text>
+        <View style={styles.transcriptContainer}>
+          <Text style={styles.text}>{transcript}</Text>
+        </View>
       </SafeAreaView>
     </>
   );
-};
+}
 
 const styles = StyleSheet.create({
   container: {
@@ -179,6 +209,38 @@ const styles = StyleSheet.create({
     backgroundColor: '#000000',
     alignItems: 'stretch',
     justifyContent: 'center',
+    padding: 16,
   },
-  text: { textAlign: 'center', fontSize: 20 , color: '#ffffff'},
+  contentContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  transcriptContainer: {
+    flex: 1,
+    padding: 10,
+    borderRadius: 8,
+    backgroundColor: 'rgba(50, 50, 50, 0.8)',
+    marginBottom: 20,
+  },
+  rtcView: {
+    width: '100%',
+    height: 200,
+    marginTop: 20,
+    backgroundColor: 'rgba(30, 30, 30, 0.5)',
+    borderRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  rtcViewContent: {
+    width: '100%',
+    height: '100%',
+  },
+  text: { 
+    textAlign: 'center', 
+    fontSize: 20, 
+    color: '#ffffff',
+    lineHeight: 28,
+  },
 });
