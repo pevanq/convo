@@ -1,35 +1,90 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { SafeAreaView, StyleSheet, View, Text, Platform } from 'react-native';
+import { SafeAreaView, StyleSheet, View, Text, Platform, ViewStyle } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { supabase } from '../../utils/supabase';
 import { Audio } from 'expo-av';
 import CustomButton from '../../components/CustomButton';
 
-// Import WebRTC components with proper error handling
-let mediaDevices, RTCPeerConnection, MediaStream, RTCView;
-try {
-  const WebRTC = require('react-native-webrtc-web-shim');
-  mediaDevices = WebRTC.mediaDevices;
-  RTCPeerConnection = WebRTC.RTCPeerConnection;
-  MediaStream = WebRTC.MediaStream;
-  RTCView = WebRTC.RTCView;
-} catch (error) {
-  console.error('Failed to load WebRTC components:', error);
-  // Provide fallback implementations if needed
-  RTCView = ({ style }) => <View style={style}><Text style={{color: '#fff'}}>WebRTC not available</Text></View>;
-  MediaStream = class MockMediaStream {};
-  RTCPeerConnection = class MockRTCPeerConnection {
-    addEventListener() {}
-    createDataChannel() { return { addEventListener() {} }; }
-    async createOffer() { return {}; }
-    async setLocalDescription() {}
-    async setRemoteDescription() {}
-    addTrack() {}
-    close() {}
-  };
-  mediaDevices = {
-    async getUserMedia() { return new MediaStream(); }
-  };
+// Import WebRTC components based on platform
+let mediaDevices: any;
+let RTCPeerConnection: any;
+let MediaStream: any;
+let RTCView: React.FC<{style?: ViewStyle, stream?: any, children?: React.ReactNode}>;
+
+// For web platform
+if (Platform.OS === 'web') {
+  // Web implementation uses the built-in WebRTC APIs
+  mediaDevices = navigator.mediaDevices;
+  RTCPeerConnection = window.RTCPeerConnection;
+  MediaStream = window.MediaStream;
+  RTCView = ({ style, children }: {style?: ViewStyle, children?: React.ReactNode}) => 
+    <View style={style}>{children}</View>;
+} else {
+  // For native platforms (iOS/Android), use the platform-specific modules
+  try {
+    // Import platform-specific implementation (will resolve to .ios.ts or .android.ts automatically)
+    const NativeWebRTC = require('../../components/NativeWebRTC').default;
+    
+    // Initialize the WebRTC module
+    NativeWebRTC();
+    
+    // Import components from the platform-specific module
+    const {
+      mediaDevices: nativeMediaDevices,
+      RTCPeerConnection: nativeRTCPeerConnection,
+      MediaStream: nativeMediaStream,
+      RTCView: nativeRTCView
+    } = require('../../components/NativeWebRTC');
+    
+    mediaDevices = nativeMediaDevices;
+    RTCPeerConnection = nativeRTCPeerConnection;
+    MediaStream = nativeMediaStream;
+    RTCView = nativeRTCView;
+    
+    console.log('Platform-specific WebRTC components loaded successfully');
+  } catch (error) {
+    console.error('Failed to load platform-specific WebRTC components:', error);
+    
+    // Fallback to mock implementations if loading fails
+    const MockRTCView: React.FC<{style?: ViewStyle, stream?: any, children?: React.ReactNode}> = 
+      ({ style, children }) => (
+        <View style={style}>
+          <Text style={{color: '#fff'}}>WebRTC not available</Text>
+          {children}
+        </View>
+      );
+    
+    class MockMediaStream {
+      getTracks(): any[] { return []; }
+      getVideoTracks(): any[] { return []; }
+      addTrack(track: any): void {}
+    }
+    
+    class MockRTCPeerConnection {
+      addEventListener(event: string, callback: (e: any) => void): void {}
+      createDataChannel(label: string): any { 
+        return { 
+          addEventListener(event: string, callback: (e: any) => void) {}, 
+          send(data: string): void {}, 
+          close(): void {} 
+        }; 
+      }
+      async createOffer(): Promise<any> { return {}; }
+      async setLocalDescription(desc: any): Promise<void> {}
+      async setRemoteDescription(desc: any): Promise<void> {}
+      addTrack(track: any): void {}
+      close(): void {}
+    }
+    
+    RTCView = MockRTCView;
+    MediaStream = MockMediaStream;
+    RTCPeerConnection = MockRTCPeerConnection;
+    mediaDevices = {
+      async getUserMedia(constraints: any): Promise<MockMediaStream> { 
+        return new MockMediaStream(); 
+      }
+    };
+  }
 }
 
 export default function ConvoScreen() {
@@ -59,12 +114,12 @@ export default function ConvoScreen() {
     // Create a peer connection
     const pc = new RTCPeerConnection();
     // Set up some event listeners
-    pc.addEventListener('connectionstatechange', (e) => {
-      console.log('connectionstatechange', e);
-    });
-    pc.addEventListener('track', (event) => {
-      if (event.track) remoteMediaStream.current.addTrack(event.track);
-    });
+  pc.addEventListener('connectionstatechange', (e: any) => {
+    console.log('connectionstatechange', e);
+  });
+  pc.addEventListener('track', (event: any) => {
+    if (event.track) remoteMediaStream.current.addTrack(event.track);
+  });
 
     // Add local audio track for microphone input in the browser
     const ms = await mediaDevices.getUserMedia({
