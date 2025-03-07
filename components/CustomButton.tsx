@@ -16,11 +16,11 @@ const CustomButton = ({ title, onPress, disabled }) => {
 const styles = StyleSheet.create({
   button: {
     backgroundColor: '#007AFF',
-    borderRadius: 10,
+    borderRadius: 20,
     paddingVertical: 10,
     paddingHorizontal: 20, // Adjust this value to change the horizontal padding
     marginVertical: 10,
-    width: 100, // Set a fixed width for the button
+    width: 150, // Set a fixed width for the button
     alignSelf: 'center', // Center the button horizontally
   },
   buttonDisabled: {

@@ -89,6 +89,7 @@ if (Platform.OS === 'web') {
 
 export default function ConvoScreen() {
   const [isSessionActive, setIsSessionActive] = useState(false);
+  const [isConnecting, setIsConnecting] = useState(false);
   const [events, setEvents] = useState<any[]>([]);
   const [transcript, setTranscript] = useState('');
   const [dataChannel, setDataChannel] = useState<null | ReturnType<
@@ -102,63 +103,77 @@ export default function ConvoScreen() {
   const isVoiceOnly = true;
 
   async function startSession() {
-    // Get an ephemeral key from the Supabase Edge Function:
-    const { data, error } = await supabase.functions.invoke('token');
-    if (error) throw error;
-    const EPHEMERAL_KEY = data.client_secret.value;
-    console.log('token response', EPHEMERAL_KEY);
-    
-    // Enable speaker output
-    await enableSpeakerOutput();
-
-    // Create a peer connection
-    const pc = new RTCPeerConnection();
-    // Set up some event listeners
-  pc.addEventListener('connectionstatechange', (e: any) => {
-    console.log('connectionstatechange', e);
-  });
-  pc.addEventListener('track', (event: any) => {
-    if (event.track) remoteMediaStream.current.addTrack(event.track);
-  });
-
-    // Add local audio track for microphone input in the browser
-    const ms = await mediaDevices.getUserMedia({
-      audio: true,
-    });
-    if (isVoiceOnly) {
-      let videoTrack = await ms.getVideoTracks()[0];
-      if (videoTrack) videoTrack.enabled = false;
+    // If already connecting or active, don't start another session
+    if (isConnecting || isSessionActive) {
+      return;
     }
+    
+    setIsConnecting(true);
+    
+    try {
+      // Get an ephemeral key from the Supabase Edge Function:
+      const { data, error } = await supabase.functions.invoke('token');
+      if (error) throw error;
+      const EPHEMERAL_KEY = data.client_secret.value;
+      console.log('token response', EPHEMERAL_KEY);
+      
+      // Enable speaker output
+      await enableSpeakerOutput();
 
-    setLocalMediaStream(ms);
-    pc.addTrack(ms.getTracks()[0]);
+      // Create a peer connection
+      const pc = new RTCPeerConnection();
+      // Set up some event listeners
+      pc.addEventListener('connectionstatechange', (e: any) => {
+        console.log('connectionstatechange', e);
+      });
+      pc.addEventListener('track', (event: any) => {
+        if (event.track) remoteMediaStream.current.addTrack(event.track);
+      });
 
-    // Set up data channel for sending and receiving events
-    const dc = pc.createDataChannel('oai-events');
-    setDataChannel(dc);
+      // Add local audio track for microphone input in the browser
+      const ms = await mediaDevices.getUserMedia({
+        audio: true,
+      });
+      if (isVoiceOnly) {
+        let videoTrack = await ms.getVideoTracks()[0];
+        if (videoTrack) videoTrack.enabled = false;
+      }
 
-    // Start the session using the Session Description Protocol (SDP)
-    const offer = await pc.createOffer({});
-    await pc.setLocalDescription(offer);
+      setLocalMediaStream(ms);
+      pc.addTrack(ms.getTracks()[0]);
 
-    const baseUrl = 'https://api.openai.com/v1/realtime';
-    const model = 'gpt-4o-mini-realtime-preview-2024-12-17';
-    const sdpResponse = await fetch(`${baseUrl}?model=${model}`, {
-      method: 'POST',
-      body: offer.sdp,
-      headers: {
-        Authorization: `Bearer ${EPHEMERAL_KEY}`,
-        'Content-Type': 'application/sdp',
-      },
-    });
+      // Set up data channel for sending and receiving events
+      const dc = pc.createDataChannel('oai-events');
+      setDataChannel(dc);
 
-    const answer = {
-      type: 'answer',
-      sdp: await sdpResponse.text(),
-    };
-    await pc.setRemoteDescription(answer);
+      // Start the session using the Session Description Protocol (SDP)
+      const offer = await pc.createOffer({});
+      await pc.setLocalDescription(offer);
 
-    peerConnection.current = pc;
+      const baseUrl = 'https://api.openai.com/v1/realtime';
+      const model = 'gpt-4o-mini-realtime-preview-2024-12-17';
+      const sdpResponse = await fetch(`${baseUrl}?model=${model}`, {
+        method: 'POST',
+        body: offer.sdp,
+        headers: {
+          Authorization: `Bearer ${EPHEMERAL_KEY}`,
+          'Content-Type': 'application/sdp',
+        },
+      });
+
+      const answer = {
+        type: 'answer',
+        sdp: await sdpResponse.text(),
+      };
+      await pc.setRemoteDescription(answer);
+
+      peerConnection.current = pc;
+    } catch (error) {
+      console.error('Failed to start session:', error);
+      stopSession();
+    } finally {
+      setIsConnecting(false);
+    }
   }
 
   async function enableSpeakerOutput() {
@@ -166,10 +181,10 @@ export default function ConvoScreen() {
       // Enable speaker output
       await Audio.setAudioModeAsync({
         allowsRecordingIOS: false,
-        staysActiveInBackground: true,
-        playsInSilentModeIOS: true,
+        staysActiveInBackground: false,
+        playsInSilentModeIOS: false,
         shouldDuckAndroid: true,
-        playThroughEarpieceAndroid: false, // Android related
+        playThroughEarpieceAndroid: false,
         interruptionModeIOS: 0,
       });
       
@@ -191,6 +206,7 @@ export default function ConvoScreen() {
     }
 
     setIsSessionActive(false);
+    setIsConnecting(false);
     setDataChannel(null);
     peerConnection.current = null;
     setTranscript('');
@@ -235,9 +251,9 @@ export default function ConvoScreen() {
         <View style={styles.contentContainer}>
           {!isSessionActive ? (
             <CustomButton
-              title="Start Conversation"
+              title={isConnecting ? "Connecting..." : "Start Conversation"}
               onPress={startSession}
-              disabled={isSessionActive}
+              disabled={isConnecting || isSessionActive}
             />
           ) : (
             <CustomButton
@@ -275,7 +291,7 @@ const styles = StyleSheet.create({
   transcriptContainer: {
     flex: 1,
     padding: 10,
-    borderRadius: 8,
+    borderRadius: 10,
     backgroundColor: 'rgba(50, 50, 50, 0.8)',
     marginBottom: 20,
   },
