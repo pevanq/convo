@@ -118,7 +118,11 @@ export default function ConvoScreen() {
       console.log('token response', EPHEMERAL_KEY);
       
       // Enable speaker output
-      await enableSpeakerOutput();
+      await Audio.setAudioModeAsync({ 
+        allowsRecordingIOS: false,
+        playsInSilentModeIOS: true 
+      });
+      console.log('speaker enabled')
 
       // Create a peer connection
       const pc = new RTCPeerConnection();
@@ -173,26 +177,6 @@ export default function ConvoScreen() {
       stopSession();
     } finally {
       setIsConnecting(false);
-    }
-  }
-
-  async function enableSpeakerOutput() {
-    try {
-      // Enable speaker output
-      await Audio.setAudioModeAsync({
-        allowsRecordingIOS: false,
-        staysActiveInBackground: false,
-        playsInSilentModeIOS: false,
-        shouldDuckAndroid: true,
-        playThroughEarpieceAndroid: false,
-        interruptionModeIOS: 0,
-      });
-      
-      await Audio.setIsEnabledAsync(true); 
-      
-      console.log('speaker mode enabled');
-    } catch (error) {
-      console.error('speaker mode failed:', error);
     }
   }
 
