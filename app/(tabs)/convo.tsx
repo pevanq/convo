@@ -9,7 +9,6 @@ import CustomButton from '../../components/CustomButton';
 let mediaDevices: any;
 let RTCPeerConnection: any;
 let MediaStream: any;
-let RTCView: React.FC<{style?: ViewStyle, stream?: any, children?: React.ReactNode}>;
 
 // For web platform
 if (Platform.OS === 'web') {
@@ -17,8 +16,6 @@ if (Platform.OS === 'web') {
   mediaDevices = navigator.mediaDevices;
   RTCPeerConnection = window.RTCPeerConnection;
   MediaStream = window.MediaStream;
-  RTCView = ({ style, children }: {style?: ViewStyle, children?: React.ReactNode}) => 
-    <View style={style}>{children}</View>;
 } else {
   // For native platforms (iOS/Android), use the platform-specific modules
   try {
@@ -33,26 +30,15 @@ if (Platform.OS === 'web') {
       mediaDevices: nativeMediaDevices,
       RTCPeerConnection: nativeRTCPeerConnection,
       MediaStream: nativeMediaStream,
-      RTCView: nativeRTCView
     } = require('../../components/NativeWebRTC');
     
     mediaDevices = nativeMediaDevices;
     RTCPeerConnection = nativeRTCPeerConnection;
     MediaStream = nativeMediaStream;
-    RTCView = nativeRTCView;
     
     console.log('Platform-specific WebRTC components loaded successfully');
   } catch (error) {
     console.error('Failed to load platform-specific WebRTC components:', error);
-    
-    // Fallback to mock implementations if loading fails
-    const MockRTCView: React.FC<{style?: ViewStyle, stream?: any, children?: React.ReactNode}> = 
-      ({ style, children }) => (
-        <View style={style}>
-          <Text style={{color: '#fff'}}>WebRTC not available</Text>
-          {children}
-        </View>
-      );
     
     class MockMediaStream {
       getTracks(): any[] { return []; }
@@ -76,7 +62,6 @@ if (Platform.OS === 'web') {
       close(): void {}
     }
     
-    RTCView = MockRTCView;
     MediaStream = MockMediaStream;
     RTCPeerConnection = MockRTCPeerConnection;
     mediaDevices = {
@@ -120,7 +105,7 @@ export default function ConvoScreen() {
       // Enable speaker output
       await Audio.setAudioModeAsync({ 
         allowsRecordingIOS: false,
-        playsInSilentModeIOS: true 
+        playsInSilentModeIOS: true,
       });
       console.log('speaker enabled')
 
@@ -216,14 +201,14 @@ export default function ConvoScreen() {
         setEvents([]);
         
         // Basic session configuration without tools
-        const event = {
+        /* const event = {
           type: 'session.update',
           session: {
             modalities: ['text', 'audio'],
             instructions: 'You are a helpful assistant.',
           },
         };
-        dataChannel.send(JSON.stringify(event));
+        dataChannel.send(JSON.stringify(event)); */
       });
     }
   }, [dataChannel]);
@@ -246,9 +231,6 @@ export default function ConvoScreen() {
               disabled={!isSessionActive}
             />
           )}
-          <RTCView stream={remoteMediaStream.current} style={styles.rtcView}>
-            <View style={styles.rtcViewContent} />
-          </RTCView>
         </View>
         <View style={styles.transcriptContainer}>
           <Text style={styles.text}>{transcript}</Text>
@@ -278,19 +260,6 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: 'rgba(50, 50, 50, 0.8)',
     marginBottom: 20,
-  },
-  rtcView: {
-    width: '100%',
-    height: 200,
-    marginTop: 20,
-    backgroundColor: 'rgba(30, 30, 30, 0.5)',
-    borderRadius: 8,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  rtcViewContent: {
-    width: '100%',
-    height: '100%',
   },
   text: { 
     textAlign: 'center', 
