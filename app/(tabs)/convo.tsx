@@ -106,6 +106,7 @@ export default function ConvoScreen() {
       await Audio.setAudioModeAsync({ 
         allowsRecordingIOS: false,
         playsInSilentModeIOS: true,
+        playThroughEarpieceAndroid: false, // Force speaker output on Android
       });
       console.log('speaker enabled')
 
@@ -140,7 +141,7 @@ export default function ConvoScreen() {
       await pc.setLocalDescription(offer);
 
       const baseUrl = 'https://api.openai.com/v1/realtime';
-      const model = 'gpt-4o-mini-realtime-preview-2024-12-17';
+      const model = 'gpt-4o-realtime-preview-2024-12-17';
       const sdpResponse = await fetch(`${baseUrl}?model=${model}`, {
         method: 'POST',
         body: offer.sdp,
@@ -252,14 +253,16 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 20,
   },
   transcriptContainer: {
     flex: 1,
-    padding: 10,
-    borderRadius: 10,
-    backgroundColor: 'rgba(50, 50, 50, 0.8)',
-    marginBottom: 20,
+    padding: 20,
+    borderRadius: 30,
+    backgroundColor: 'rgba(30, 30, 30, 0.8)',
+    marginBottom: 100,
+    height: '80%',
+    width: '90%',
+    alignSelf: 'center',
   },
   text: { 
     textAlign: 'center', 
