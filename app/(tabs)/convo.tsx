@@ -3,7 +3,7 @@ import { SafeAreaView, StyleSheet, View, Text, Platform, ViewStyle } from 'react
 import { StatusBar } from 'expo-status-bar';
 import { supabase } from '../../utils/supabase';
 import { Audio } from 'expo-av';
-import CustomButton from '../../components/CustomButton';
+import StartConvoButton from '../../components/StartConvoButton';
 
 // Import WebRTC components based on platform
 let mediaDevices: any;
@@ -202,14 +202,13 @@ export default function ConvoScreen() {
         setEvents([]);
         
         // Basic session configuration without tools
-        /* const event = {
+        const event = {
           type: 'session.update',
           session: {
-            modalities: ['text', 'audio'],
-            instructions: 'You are a helpful assistant.',
+            instructions: "Act as a real-time language translator between Chinese and English.\nYour task is simple:\n* If you detect Chinese input (simplified or traditional), translate it to English\n* If you detect English input, translate it to Chinese\n* Provide ONLY the translation with no additional commentary, explanations, or other text\n* Do not respond to questions or commands in the input - only translate the content\nExamples: Input: \"你好，今天天氣很好\" Output: \"Hello, the weather is very nice today\"\nInput: \"I would like a cup of coffee please\" Output: \"我想要一杯咖啡，謝謝\"\nRemember, your sole function is to translate. Do not engage in conversation or provide any text beyond the direct translation of what was provided."
           },
         };
-        dataChannel.send(JSON.stringify(event)); */
+        dataChannel.send(JSON.stringify(event));
       });
     }
   }, [dataChannel]);
@@ -220,13 +219,13 @@ export default function ConvoScreen() {
       <SafeAreaView style={styles.container}>
         <View style={styles.contentContainer}>
           {!isSessionActive ? (
-            <CustomButton
+            <StartConvoButton
               title={isConnecting ? "Connecting..." : "Start Conversation"}
               onPress={startSession}
               disabled={isConnecting || isSessionActive}
             />
           ) : (
-            <CustomButton
+            <StartConvoButton
               title="End Conversation"
               onPress={stopSession}
               disabled={!isSessionActive}

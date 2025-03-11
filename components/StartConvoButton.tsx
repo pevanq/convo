@@ -1,7 +1,7 @@
 import React from 'react';
 import { TouchableOpacity, Text, StyleSheet } from 'react-native';
 
-const CustomButton = ({ title, onPress, disabled }) => {
+const StartConvoButton = ({ title, onPress, disabled }) => {
   return (
     <TouchableOpacity
       style={[styles.button, disabled && styles.buttonDisabled]}
@@ -33,4 +33,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default CustomButton;
+export default StartConvoButton;
