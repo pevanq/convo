@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, StyleProp, ViewStyle } from 'react-native';
 import { IconSymbol } from './ui/IconSymbol.ios';
 
-type Language = 'en' | 'zh';
+type Language = 'en' | 'zh' | 'es' | 'fr';
 
 interface LanguageSelectorProps {
   selectedLanguage?: Language;
@@ -36,8 +36,8 @@ export default function LanguageSelector({
           style={[styles.bubble, styles.leftBubble]} 
           onPress={() => toggleLanguage('en')}
         >
-          <View style={styles.contentContainer}>
-          <Text style={styles.languageTitle}>English <IconSymbol name="chevron.up.chevron.down" size={14} color="#ffffff" style={styles.iconSymbol} /></Text>
+          <View style={[styles.contentContainer, styles.leftLanguage]}>
+            <Text style={styles.languageTitle}>English <IconSymbol name="chevron.up.chevron.down" size={14} color="#ffffff" style={styles.iconSymbol} /></Text>
           </View>
         </TouchableOpacity>
       </View>
@@ -54,7 +54,7 @@ export default function LanguageSelector({
           style={[styles.bubble, styles.rightBubble]} 
           onPress={() => toggleLanguage('zh')}
         >
-          <View style={styles.contentContainer}>
+          <View style={[styles.contentContainer, styles.rightLanguage]}>
             <Text style={styles.languageTitle}>Chinese <IconSymbol name="chevron.up.chevron.down" size={14} color="#ffffff" style={styles.iconSymbol} /></Text>
           </View>
         </TouchableOpacity>
@@ -119,5 +119,17 @@ const styles = StyleSheet.create({
   iconSymbol: {
     marginLeft: 2,
     marginBottom: -2, // Optional: Adjust vertical alignment if needed
+  },
+  leftLanguage: {
+    paddingLeft: 40, // Adjust as needed
+    alignItems: 'flex-start', // Align to left
+    marginTop: -80,
+    marginLeft: 0,
+  },
+  rightLanguage: {
+    paddingRight: 15, // Adjust as needed
+    alignItems: 'flex-end', // Align to right
+    marginTop: -270,
+    marginLeft: 15,
   },
 });

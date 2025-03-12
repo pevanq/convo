@@ -104,7 +104,15 @@ export default function ConvoScreen() {
       const EPHEMERAL_KEY = data.client_secret.value;
       console.log('token response', EPHEMERAL_KEY);
       
-
+      await Audio.setAudioModeAsync({
+        allowsRecordingIOS: false,
+        staysActiveInBackground: false,
+        interruptionModeIOS: Audio.INTERRUPTION_MODE_IOS_DUCK_OTHERS,
+        playsInSilentModeIOS: true,
+        shouldDuckAndroid: true,
+        interruptionModeAndroid: Audio.INTERRUPTION_MODE_ANDROID_DUCK_OTHERS,
+        playThroughEarpieceAndroid: false,
+      });
 
       // Create a peer connection
       const pc = new RTCPeerConnection();
@@ -195,7 +203,7 @@ export default function ConvoScreen() {
       // Set session active when the data channel is opened
       dataChannel.addEventListener('open', () => {
         setIsSessionActive(true);
-        setEvents([]);
+        setEvents([]);ㄏ
         
         // Basic session configuration without tools
         const event = {
