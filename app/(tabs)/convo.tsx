@@ -37,7 +37,6 @@ if (Platform.OS === 'web') {
     RTCPeerConnection = nativeRTCPeerConnection;
     MediaStream = nativeMediaStream;
     
-    console.log('Platform-specific WebRTC components loaded successfully');
   } catch (error) {
     console.error('Failed to load platform-specific WebRTC components:', error);
     
@@ -107,10 +106,8 @@ export default function ConvoScreen() {
       await Audio.setAudioModeAsync({
         allowsRecordingIOS: false,
         staysActiveInBackground: false,
-        interruptionModeIOS: Audio.INTERRUPTION_MODE_IOS_DUCK_OTHERS,
         playsInSilentModeIOS: true,
         shouldDuckAndroid: true,
-        interruptionModeAndroid: Audio.INTERRUPTION_MODE_ANDROID_DUCK_OTHERS,
         playThroughEarpieceAndroid: false,
       });
 
@@ -203,7 +200,7 @@ export default function ConvoScreen() {
       // Set session active when the data channel is opened
       dataChannel.addEventListener('open', () => {
         setIsSessionActive(true);
-        setEvents([]);ㄏ
+        setEvents([]);
         
         // Basic session configuration without tools
         const event = {
@@ -221,13 +218,23 @@ export default function ConvoScreen() {
     <>
       <StatusBar style="light" />
       <SafeAreaView style={styles.container}>
-        <View style={styles.contentContainer}>
+        <View style={styles.sourceLanguageContainer}>
           <LanguageSelector 
-            selectedLanguage={selectedLanguage}
-            onSelectLanguage={setSelectedLanguage}
+            selectedLanguage={selectedLanguage === 'en' ? 'en' : 'zh'}
+            onSelectLanguage={(lang) => setSelectedLanguage(lang === 'en' ? 'zh' : 'en')}
             style={styles.languageSelector}
           />
-          
+        </View>
+        
+        <View style={styles.targetLanguageContainer}>
+          <LanguageSelector 
+            selectedLanguage={selectedLanguage === 'en' ? 'zh' : 'en'}
+            onSelectLanguage={(lang) => setSelectedLanguage(lang === 'en' ? 'zh' : 'en')}
+            style={styles.languageSelector}
+          />
+        </View>
+        
+        <View style={styles.buttonContainer}>
           {!isSessionActive ? (
             <StartConvoButton
               title={isConnecting ? "Connecting..." : "Start Conversation"}
@@ -242,6 +249,7 @@ export default function ConvoScreen() {
             />
           )}
         </View>
+        
         <View style={styles.transcriptContainer}>
           <Text style={styles.text}>{transcript}</Text>
         </View>
@@ -254,29 +262,43 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#000000',
-    alignItems: 'stretch',
-    justifyContent: 'center',
     padding: 16,
+    position: 'relative', // Make this the positioning reference
   },
-  contentContainer: {
-    flex: 1,
-    justifyContent: 'center',
+  sourceLanguageContainer: {
+    position: 'absolute',
+    top: 60,
+    left: 0,
+    right: 0,
     alignItems: 'center',
-    marginTop: 150,
+  },
+  targetLanguageContainer: {
+    position: 'absolute',
+    top: 250,
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+  },
+  buttonContainer: {
+    position: 'absolute',
+    top: 325,
+    left: 0,
+    right: 0,
+    alignItems: 'center',
   },
   languageSelector: {
     marginBottom: 20,
     width: '90%',
   },
   transcriptContainer: {
+    position: 'absolute',
+    bottom: 100, // Position from bottom
+    left: '2.5%', // Center horizontally (100% - 95%)/2
     padding: 20,
     borderRadius: 30,
     backgroundColor: 'rgba(30, 30, 30, 0.8)',
-    marginTop: 10,
-    marginBottom: 80,
-    height: '40%',
     width: '95%',
-    alignSelf: 'center',
+    height: '40%', // Now this won't affect other components
   },
   text: { 
     textAlign: 'center', 

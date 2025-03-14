@@ -3,17 +3,24 @@ import { View, Text, StyleSheet, TouchableOpacity, StyleProp, ViewStyle } from '
 import { IconSymbol } from './ui/IconSymbol.ios';
 
 type Language = 'en' | 'zh' | 'es' | 'fr';
+type BubblePosition = 'left' | 'right' | 'both';
 
 interface LanguageSelectorProps {
   selectedLanguage?: Language;
   onSelectLanguage?: (language: Language) => void;
   style?: StyleProp<ViewStyle>;
+  position?: BubblePosition; // New prop to control which bubble to show
+  leftLanguage?: Language;   // Language for left bubble
+  rightLanguage?: Language;  // Language for right bubble
 }
 
 export default function LanguageSelector({ 
   selectedLanguage = 'en', 
   onSelectLanguage,
-  style
+  style,
+  position = 'both',
+  leftLanguage = 'en',
+  rightLanguage = 'zh'
 }: LanguageSelectorProps) {
   // Toggle selected language when either bubble is pressed
   const toggleLanguage = (language: Language) => {
@@ -22,43 +29,60 @@ export default function LanguageSelector({
     }
   };
 
+  // Get display name for a language
+  const getLanguageDisplayName = (code: Language) => {
+    switch(code) {
+      case 'en': return 'English';
+      case 'zh': return 'Chinese';
+      case 'es': return 'Spanish';
+      case 'fr': return 'French';
+      default: return 'English';
+    }
+  };
+
   return (
     <View style={[styles.container, style]}>
-      {/* Right Bubble */}
-      <View style={styles.bubbleWrapper}>
-        <IconSymbol 
-          name="bubble.right.fill" 
-          color="#1e1e1e" 
-          size={150} 
-          style={styles.leftBubbleIcon}
-        />
-        <TouchableOpacity 
-          style={[styles.bubble, styles.leftBubble]} 
-          onPress={() => toggleLanguage('en')}
-        >
-          <View style={[styles.contentContainer, styles.leftLanguage]}>
-            <Text style={styles.languageTitle}>English <IconSymbol name="chevron.up.chevron.down" size={14} color="#ffffff" style={styles.iconSymbol} /></Text>
-          </View>
-        </TouchableOpacity>
-      </View>
-
       {/* Left Bubble */}
-      <View style={styles.bubbleWrapper}>
-        <IconSymbol 
-          name="bubble.right.fill" 
-          color="#1e1e1e" 
-          size={150} 
-          style={styles.rightBubbleIcon}
-        />
-        <TouchableOpacity 
-          style={[styles.bubble, styles.rightBubble]} 
-          onPress={() => toggleLanguage('zh')}
-        >
-          <View style={[styles.contentContainer, styles.rightLanguage]}>
-            <Text style={styles.languageTitle}>Chinese <IconSymbol name="chevron.up.chevron.down" size={14} color="#ffffff" style={styles.iconSymbol} /></Text>
-          </View>
-        </TouchableOpacity>
-      </View>
+      {(position === 'left' || position === 'both') && (
+        <View style={styles.bubbleWrapper}>
+          <IconSymbol 
+            name="bubble.right.fill" 
+            color="#1e1e1e" 
+            size={150} 
+            style={styles.leftBubbleIcon}
+          />
+          <TouchableOpacity 
+            style={styles.touchableEnglish}
+            onPress={() => toggleLanguage(leftLanguage)}
+          >
+            <Text style={styles.languageTitle}>
+              {getLanguageDisplayName(leftLanguage)} 
+              <IconSymbol name="chevron.up.chevron.down" size={14} color="#ffffff" style={styles.iconSymbol} />
+            </Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
+      {/* Right Bubble */}
+      {(position === 'right' || position === 'both') && (
+        <View style={styles.bubbleWrapper}>
+          <IconSymbol 
+            name="bubble.right.fill" 
+            color="#1e1e1e" 
+            size={150} 
+            style={styles.rightBubbleIcon}
+          />
+          <TouchableOpacity 
+            style={styles.touchableChinese}
+            onPress={() => toggleLanguage(rightLanguage)}
+          >
+            <Text style={styles.languageTitle}>
+              {getLanguageDisplayName(rightLanguage)} 
+              <IconSymbol name="chevron.up.chevron.down" size={14} color="#ffffff" style={styles.iconSymbol} />
+            </Text>
+          </TouchableOpacity>
+        </View>
+      )}
     </View>
   );
 }
@@ -74,42 +98,20 @@ const styles = StyleSheet.create({
   bubbleWrapper: {
     position: 'relative',
     width: '50%',
+    height: 200, // Ensure wrapper has sufficient height
   },
   leftBubbleIcon: {
     position: 'absolute',
-    top: -70, // Lower position for left bubble
+    top: -70,
     left: 0,
-    transform: [{ scaleX: -1 }],  // Flip horizontally
-    zIndex: -1, // Place behind the content
+    transform: [{ scaleX: -1 }],
+    zIndex: -1,
   },
   rightBubbleIcon: {
     position: 'absolute',
-    top: -160, // Higher position for right bubble
+    top: -160,
     right: 0,
-    zIndex: -1, // Place behind the content
-  },
-  bubble: {
-    padding: 15,
-    width: '100%',
-    minHeight: 70,
-    zIndex: 1,
-  },
-  leftBubble: {
-    marginRight: 4,
-  },
-  rightBubble: {
-    marginLeft: 4,
-  },
-  contentContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: '100%',
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    zIndex: 2, // Ensure text appears above the bubble icon
+    zIndex: -1,
   },
   languageTitle: {
     color: '#ffffff',
@@ -118,18 +120,20 @@ const styles = StyleSheet.create({
   },
   iconSymbol: {
     marginLeft: 2,
-    marginBottom: -2, // Optional: Adjust vertical alignment if needed
+    marginBottom: -2,
   },
-  leftLanguage: {
-    paddingLeft: 40, // Adjust as needed
-    alignItems: 'flex-start', // Align to left
-    marginTop: -80,
-    marginLeft: 0,
+  touchableEnglish: {
+    position: 'absolute',
+    top: 10,
+    left: 40,
+    padding: 10,
+    zIndex: 10,
   },
-  rightLanguage: {
-    paddingRight: 15, // Adjust as needed
-    alignItems: 'flex-end', // Align to right
-    marginTop: -270,
-    marginLeft: 15,
+  touchableChinese: {
+    position: 'absolute',
+    top: -80, // Adjust this value to position correctly
+    right: 15,
+    padding: 10,
+    zIndex: 10,
   },
 });
