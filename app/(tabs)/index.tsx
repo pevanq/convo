@@ -19,11 +19,6 @@ export default function HomeScreen() {
         <ThemedView style={styles.stepContainer}>
           <ThemedText type="subtitle">Try it</ThemedText>
           
-          <Button
-            title="Show Menu with ref (Android only)"
-            onPress={() => menuRef.current?.show()}
-          />
-          
           {/* Make sure MenuView is properly imported and wrapped */}
           <View>
             <MenuView

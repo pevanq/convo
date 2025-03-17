@@ -1,44 +1,70 @@
-import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, StyleProp, ViewStyle } from 'react-native';
+import React, { useRef, useMemo } from 'react';
+import { View, Text, StyleSheet, StyleProp, ViewStyle, Platform } from 'react-native';
 import { IconSymbol } from './ui/IconSymbol.ios';
+import { MenuView, MenuComponentRef, MenuAction } from '@react-native-menu/menu';
+import { LanguageCode, LANGUAGES, getLanguageDisplayName } from '../constants/Languages';
 
-type Language = 'en' | 'zh' | 'es' | 'fr';
 type BubblePosition = 'left' | 'right' | 'both';
 
 interface LanguageSelectorProps {
-  selectedLanguage?: Language;
-  onSelectLanguage?: (language: Language) => void;
+  selectedLanguage?: LanguageCode;
+  onSelectLanguage?: (language: LanguageCode, position: 'left' | 'right') => void;
   style?: StyleProp<ViewStyle>;
   position?: BubblePosition; // New prop to control which bubble to show
-  leftLanguage?: Language;   // Language for left bubble
-  rightLanguage?: Language;  // Language for right bubble
+  leftLanguage: LanguageCode;   // Language for left bubble
+  rightLanguage: LanguageCode;  // Language for right bubble
 }
 
 export default function LanguageSelector({ 
-  selectedLanguage = 'en', 
+  selectedLanguage, 
   onSelectLanguage,
   style,
   position = 'both',
-  leftLanguage = 'en',
-  rightLanguage = 'zh'
+  leftLanguage,
+  rightLanguage
 }: LanguageSelectorProps) {
-  // Toggle selected language when either bubble is pressed
-  const toggleLanguage = (language: Language) => {
+  // Create refs for the menu components
+  const leftMenuRef = useRef<MenuComponentRef>(null);
+  const rightMenuRef = useRef<MenuComponentRef>(null);
+
+  // Handle menu action selection
+  const handleMenuAction = (language: LanguageCode, isLeftBubble: boolean) => {
     if (onSelectLanguage) {
-      onSelectLanguage(language);
+      onSelectLanguage(language, isLeftBubble ? 'left' : 'right');
     }
   };
 
-  // Get display name for a language
-  const getLanguageDisplayName = (code: Language) => {
-    switch(code) {
-      case 'en': return 'English';
-      case 'zh': return 'Chinese';
-      case 'es': return 'Spanish';
-      case 'fr': return 'French';
-      default: return 'English';
-    }
+  // Generate menu actions for a specific bubble
+  const generateMenuActions = (currentLanguage: LanguageCode, otherLanguage: LanguageCode): MenuAction[] => {
+    return LANGUAGES.map(lang => {
+      // Check if this language is already selected in the other bubble
+      const isSelectedInOtherBubble = otherLanguage === lang.code;
+      
+      return {
+        id: lang.code,
+        title: lang.displayName,
+        titleColor: currentLanguage === lang.code ? '#46F289' : undefined,
+        state: currentLanguage === lang.code ? 'on' : 'off',
+        image: Platform.select({
+          ios: 'globe',
+          android: 'ic_menu_mapmode',
+        }),
+        // Disable if already selected in the other bubble
+        attributes: isSelectedInOtherBubble ? { disabled: true } : undefined,
+      };
+    });
   };
+
+  // Memoize the menu actions to avoid recreating them on every render
+  const leftMenuActions = useMemo(() => 
+    generateMenuActions(leftLanguage, rightLanguage), 
+    [leftLanguage, rightLanguage]
+  );
+  
+  const rightMenuActions = useMemo(() => 
+    generateMenuActions(rightLanguage, leftLanguage), 
+    [leftLanguage, rightLanguage]
+  );
 
   return (
     <View style={[styles.container, style]}>
@@ -51,15 +77,22 @@ export default function LanguageSelector({
             size={150} 
             style={styles.leftBubbleIcon}
           />
-          <TouchableOpacity 
-            style={styles.touchableEnglish}
-            onPress={() => toggleLanguage(leftLanguage)}
-          >
-            <Text style={styles.languageTitle}>
-              {getLanguageDisplayName(leftLanguage)} 
-              <IconSymbol name="chevron.up.chevron.down" size={14} color="#ffffff" style={styles.iconSymbol} />
-            </Text>
-          </TouchableOpacity>
+          <View style={styles.touchableEnglish}>
+            <MenuView
+              ref={leftMenuRef}
+              title="Select Language"
+              onPressAction={({ nativeEvent }) => {
+                // Access the event property which contains the action ID
+                handleMenuAction(nativeEvent.event as LanguageCode, true);
+              }}
+              actions={leftMenuActions}
+            >
+              <Text style={styles.languageTitle}>
+                {getLanguageDisplayName(leftLanguage)} 
+                <IconSymbol name="chevron.up.chevron.down" size={14} color="#ffffff" style={styles.iconSymbol} />
+              </Text>
+            </MenuView>
+          </View>
         </View>
       )}
 
@@ -72,15 +105,22 @@ export default function LanguageSelector({
             size={150} 
             style={styles.rightBubbleIcon}
           />
-          <TouchableOpacity 
-            style={styles.touchableChinese}
-            onPress={() => toggleLanguage(rightLanguage)}
-          >
-            <Text style={styles.languageTitle}>
-              {getLanguageDisplayName(rightLanguage)} 
-              <IconSymbol name="chevron.up.chevron.down" size={14} color="#ffffff" style={styles.iconSymbol} />
-            </Text>
-          </TouchableOpacity>
+          <View style={styles.touchableChinese}>
+            <MenuView
+              ref={rightMenuRef}
+              title="Select Language"
+              onPressAction={({ nativeEvent }) => {
+                // Access the event property which contains the action ID
+                handleMenuAction(nativeEvent.event as LanguageCode, false);
+              }}
+              actions={rightMenuActions}
+            >
+              <Text style={styles.languageTitle}>
+                {getLanguageDisplayName(rightLanguage)} 
+                <IconSymbol name="chevron.up.chevron.down" size={14} color="#ffffff" style={styles.iconSymbol} />
+              </Text>
+            </MenuView>
+          </View>
         </View>
       )}
     </View>
