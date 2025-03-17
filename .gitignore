@@ -38,3 +38,7 @@ yarn-error.*
 
 # macOS files
 ._*
+
+# build
+ios/
+android/

@@ -29,6 +29,5 @@ export {
 
 // Force module initialization by exporting a default function
 export default function initializeWebRTC() {
-  console.log('iOS WebRTC module initialized');
   return true;
 }

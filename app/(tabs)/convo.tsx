@@ -218,19 +218,21 @@ export default function ConvoScreen() {
     <>
       <StatusBar style="light" />
       <SafeAreaView style={styles.container}>
-        <View style={styles.sourceLanguageContainer}>
-          <LanguageSelector 
+        <View style={styles.leftLanguageContainer}>
+          <LanguageSelector
+            position="left"
             selectedLanguage={selectedLanguage === 'en' ? 'en' : 'zh'}
             onSelectLanguage={(lang) => setSelectedLanguage(lang === 'en' ? 'zh' : 'en')}
-            style={styles.languageSelector}
+            style={styles.leftLanguageSelector}
           />
         </View>
-        
-        <View style={styles.targetLanguageContainer}>
-          <LanguageSelector 
+
+        <View style={styles.rightLanguageContainer}>
+          <LanguageSelector
+            position="right"
             selectedLanguage={selectedLanguage === 'en' ? 'zh' : 'en'}
             onSelectLanguage={(lang) => setSelectedLanguage(lang === 'en' ? 'zh' : 'en')}
-            style={styles.languageSelector}
+            style={styles.rightLanguageSelector}
           />
         </View>
         
@@ -265,18 +267,18 @@ const styles = StyleSheet.create({
     padding: 16,
     position: 'relative', // Make this the positioning reference
   },
-  sourceLanguageContainer: {
+  leftLanguageContainer: {
     position: 'absolute',
-    top: 60,
+    top: 225,
     left: 0,
     right: 0,
     alignItems: 'center',
   },
-  targetLanguageContainer: {
+  rightLanguageContainer: {
     position: 'absolute',
-    top: 250,
-    left: 0,
-    right: 0,
+    top: 225,
+    left: 100,
+    right: -250,
     alignItems: 'center',
   },
   buttonContainer: {
@@ -286,13 +288,23 @@ const styles = StyleSheet.create({
     right: 0,
     alignItems: 'center',
   },
-  languageSelector: {
+  leftLanguageSelector: {
+    top: 0,
+    left: 0,
+    right: 0,
+    marginBottom: 20,
+    width: '90%',
+  },
+  rightLanguageSelector: {
+    top: 0,
+    left: 0,
+    right: 0,
     marginBottom: 20,
     width: '90%',
   },
   transcriptContainer: {
     position: 'absolute',
-    bottom: 100, // Position from bottom
+    bottom: 110, // Position from bottom
     left: '2.5%', // Center horizontally (100% - 95%)/2
     padding: 20,
     borderRadius: 30,

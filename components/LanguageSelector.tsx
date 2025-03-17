@@ -66,7 +66,7 @@ export default function LanguageSelector({
       {/* Right Bubble */}
       {(position === 'right' || position === 'both') && (
         <View style={styles.bubbleWrapper}>
-          <IconSymbol 
+          <IconSymbol   
             name="bubble.right.fill" 
             color="#1e1e1e" 
             size={150} 
@@ -102,15 +102,15 @@ const styles = StyleSheet.create({
   },
   leftBubbleIcon: {
     position: 'absolute',
-    top: -70,
-    left: 0,
+    top: -50, // Adjusted from -70
+    left: 10, // Adjusted from 0
     transform: [{ scaleX: -1 }],
     zIndex: -1,
   },
   rightBubbleIcon: {
     position: 'absolute',
-    top: -160,
-    right: 0,
+    top: -140, // Adjusted from -160
+    right: 10, // Adjusted from 0
     zIndex: -1,
   },
   languageTitle: {
@@ -124,15 +124,15 @@ const styles = StyleSheet.create({
   },
   touchableEnglish: {
     position: 'absolute',
-    top: 10,
+    top: -10, 
     left: 40,
     padding: 10,
     zIndex: 10,
   },
   touchableChinese: {
     position: 'absolute',
-    top: -80, // Adjust this value to position correctly
-    right: 15,
+    top: -100, 
+    right: 30, 
     padding: 10,
     zIndex: 10,
   },
