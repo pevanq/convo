@@ -4,10 +4,32 @@ import { HelloWave } from '@/components/HelloWave';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView'; 
 import { MenuView, MenuComponentRef } from '@react-native-menu/menu';
-import { useRef } from 'react';
+import { useRef, useState, useEffect } from 'react';
+import { Audio } from 'expo-av';
 
 export default function HomeScreen() {
   const menuRef = useRef<MenuComponentRef>(null);
+  const [sound, setSound] = useState();
+
+  async function playSound() {
+    console.log('Loading Sound');
+    const { sound } = await Audio.Sound.createAsync(
+      require('@/assets/ring.mp3')
+    );
+    setSound(sound);
+
+    console.log('Playing Sound');
+    await sound.playAsync(); 
+  }
+
+  useEffect(() => {
+    return sound
+      ? () => {
+          console.log('Unloading Sound');
+          sound.unloadAsync(); 
+        }
+      : undefined;
+  }, [sound]);
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -18,6 +40,11 @@ export default function HomeScreen() {
         </ThemedView>
         <ThemedView style={styles.stepContainer}>
           <ThemedText type="subtitle">Try it</ThemedText>
+          
+          {/* Audio Button */}
+          <View style={styles.audioContainer}>
+            <Button title="Play Sound" onPress={playSound} />
+          </View>
           
           {/* Make sure MenuView is properly imported and wrapped */}
           <View>
@@ -128,5 +155,8 @@ const styles = StyleSheet.create({
   buttonText: {
     color: 'white',
     fontWeight: 'bold',
+  },
+  audioContainer: {
+    marginVertical: 10,
   },
 });

@@ -108,9 +108,11 @@ export default function ConvoScreen() {
       await Audio.setAudioModeAsync({
         allowsRecordingIOS: false,
         staysActiveInBackground: false,
+        interruptionModeIOS: 1,
         playsInSilentModeIOS: true,
         shouldDuckAndroid: true,
-        playThroughEarpieceAndroid: false,
+        interruptionModeAndroid: 1,
+        playThroughEarpieceAndroid: false
       });
 
       // Create a peer connection
