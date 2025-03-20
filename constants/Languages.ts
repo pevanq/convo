@@ -14,15 +14,8 @@ export const LANGUAGES: Language[] = [
   { code: 'zh', displayName: 'Chinese' },
   { code: 'es', displayName: 'Spanish' },
   { code: 'fr', displayName: 'French' },
-  // Add more languages here as needed
-  { code: 'de', displayName: 'German' },
   { code: 'ja', displayName: 'Japanese' },
   { code: 'ko', displayName: 'Korean' },
-  { code: 'ru', displayName: 'Russian' },
-  { code: 'ar', displayName: 'Arabic' },
-  { code: 'hi', displayName: 'Hindi' },
-  { code: 'pt', displayName: 'Portuguese' },
-  { code: 'it', displayName: 'Italian' },
 ];
 
 // Helper function to get a language by code
