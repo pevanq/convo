@@ -17,28 +17,21 @@ if (Platform.OS === 'web') {
   RTCPeerConnection = window.RTCPeerConnection;
   MediaStream = window.MediaStream;
 } else {
-  // For native platforms (iOS/Android), use the platform-specific modules
+  // For native platforms (iOS/Android), directly use react-native-webrtc
   try {
-    // Import platform-specific implementation (will resolve to .ios.ts or .android.ts automatically)
-    const NativeWebRTC = require('./NativeWebRTC').default;
-    
-    // Initialize the WebRTC module
-    NativeWebRTC();
-    
-    // Import components from the platform-specific module
     const {
       mediaDevices: nativeMediaDevices,
       RTCPeerConnection: nativeRTCPeerConnection,
       MediaStream: nativeMediaStream,
-    } = require('./NativeWebRTC');
+    } = require('react-native-webrtc');
     
     mediaDevices = nativeMediaDevices;
     RTCPeerConnection = nativeRTCPeerConnection;
     MediaStream = nativeMediaStream;
-    
   } catch (error) {
-    console.error('Failed to load platform-specific WebRTC components:', error);
+    console.error('Failed to load react-native-webrtc components:', error);
     
+    // Mock implementation in case of failure (same as your existing code)
     class MockMediaStream {
       getTracks(): any[] { return []; }
       getVideoTracks(): any[] { return []; }
