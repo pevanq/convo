@@ -11,7 +11,7 @@ export interface Language {
 // Define all available languages
 export const LANGUAGES: Language[] = [
   { code: 'en', displayName: 'English' },
-  { code: 'zh', displayName: 'Chinese' },
+  { code: 'zh-Hant', displayName: 'Chinese' },
   { code: 'es', displayName: 'Spanish' },
   { code: 'fr', displayName: 'French' },
   { code: 'ja', displayName: 'Japanese' },
@@ -31,4 +31,4 @@ export function getLanguageDisplayName(code: LanguageCode): string {
 
 // Default languages for the application
 export const DEFAULT_LEFT_LANGUAGE: LanguageCode = 'en';
-export const DEFAULT_RIGHT_LANGUAGE: LanguageCode = 'zh';
+export const DEFAULT_RIGHT_LANGUAGE: LanguageCode = 'zh-Hant';

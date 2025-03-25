@@ -27,7 +27,7 @@
       <dict>
         <key>CFBundleURLSchemes</key>
         <array>
-          <string>myapp</string>
+          <string>com.pevanq.expotest</string>
           <string>com.pevanq.expotest</string>
         </array>
       </dict>
