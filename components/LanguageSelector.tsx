@@ -1,6 +1,7 @@
 import React, { useRef, useMemo } from 'react';
 import { View, Text, StyleSheet, StyleProp, ViewStyle, Platform } from 'react-native';
 import { IconSymbol } from './ui/IconSymbol.ios';
+import { useThemeColor } from '../hooks/useThemeColor';
 import { MenuView, MenuComponentRef, MenuAction } from '@react-native-menu/menu';
 import { LanguageCode, LANGUAGES, getLanguageDisplayName } from '../constants/Languages';
 
@@ -23,6 +24,8 @@ export default function LanguageSelector({
   leftLanguage,
   rightLanguage
 }: LanguageSelectorProps) {
+  const bubbleColor = useThemeColor({}, 'bubbleBackground');
+  const textColor = useThemeColor({}, 'text');
   // Create refs for the menu components
   const leftMenuRef = useRef<MenuComponentRef>(null);
   const rightMenuRef = useRef<MenuComponentRef>(null);
@@ -73,7 +76,7 @@ export default function LanguageSelector({
         <View style={styles.bubbleWrapper}>
           <IconSymbol 
             name="bubble.right.fill" 
-            color="#1e1e1e" 
+            color={bubbleColor} 
             size={150} 
             style={styles.leftBubbleIcon}
           />
@@ -87,9 +90,9 @@ export default function LanguageSelector({
               }}
               actions={leftMenuActions}
             >
-              <Text style={styles.languageTitle}>
+              <Text style={[styles.languageTitle, { color: textColor }]}>
                 {getLanguageDisplayName(leftLanguage)} 
-                <IconSymbol name="chevron.up.chevron.down" size={14} color="#ffffff" style={styles.iconSymbol} />
+                <IconSymbol name="chevron.up.chevron.down" size={14} color={textColor} style={styles.iconSymbol} />
               </Text>
             </MenuView>
           </View>
@@ -101,7 +104,7 @@ export default function LanguageSelector({
         <View style={styles.bubbleWrapper}>
           <IconSymbol   
             name="bubble.right.fill" 
-            color="#1e1e1e" 
+            color={bubbleColor} 
             size={150} 
             style={styles.rightBubbleIcon}
           />
@@ -115,9 +118,9 @@ export default function LanguageSelector({
               }}
               actions={rightMenuActions}
             >
-              <Text style={styles.languageTitle}>
+              <Text style={[styles.languageTitle, { color: textColor }]}>
                 {getLanguageDisplayName(rightLanguage)} 
-                <IconSymbol name="chevron.up.chevron.down" size={14} color="#ffffff" style={styles.iconSymbol} />
+                <IconSymbol name="chevron.up.chevron.down" size={14} color={textColor} style={styles.iconSymbol} />
               </Text>
             </MenuView>
           </View>

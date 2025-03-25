@@ -4,6 +4,7 @@ import { supabase } from '../utils/supabase';
 import { Audio } from 'expo-av';
 import { LanguageCode, getLanguageDisplayName } from '../constants/Languages';
 import StartConvoButton from './StartConvoButton';
+import InCallManager from 'react-native-incall-manager';
 
 // Import WebRTC components based on platform
 let mediaDevices: any;
@@ -103,7 +104,7 @@ export default function SessionControl({
       const EPHEMERAL_KEY = data.client_secret.value;
       console.log('token response', EPHEMERAL_KEY);
       
-      await Audio.setAudioModeAsync({
+/*       await Audio.setAudioModeAsync({
         allowsRecordingIOS: false,
         staysActiveInBackground: false,
         interruptionModeIOS: 1,
@@ -111,8 +112,11 @@ export default function SessionControl({
         shouldDuckAndroid: true,
         interruptionModeAndroid: 1,
         playThroughEarpieceAndroid: false
-      });
+      }); */
 
+      InCallManager.start({ media: 'audio' });
+      InCallManager.setForceSpeakerphoneOn(true);
+      
       // Create a peer connection
       const pc = new RTCPeerConnection();
       // Set up some event listeners
@@ -177,6 +181,7 @@ export default function SessionControl({
       peerConnection.current.close();
     }
 
+    InCallManager.stop();
     setIsSessionActive(false);
     setIsConnecting(false);
     setDataChannel(null);

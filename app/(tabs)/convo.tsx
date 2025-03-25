@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { SafeAreaView, StyleSheet, View, Text } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import { useColorScheme } from '../../hooks/useColorScheme';
+import { useThemeColor } from '../../hooks/useThemeColor';
 import LanguageSelector from '../../components/LanguageSelector';
 import SessionControl from '../../components/SessionControl';
 import { LanguageCode, DEFAULT_LEFT_LANGUAGE, DEFAULT_RIGHT_LANGUAGE } from '../../constants/Languages';
@@ -9,11 +11,15 @@ export default function ConvoScreen() {
   const [transcript, setTranscript] = useState('');
   const [leftLanguage, setLeftLanguage] = useState<LanguageCode>(DEFAULT_LEFT_LANGUAGE);
   const [rightLanguage, setRightLanguage] = useState<LanguageCode>(DEFAULT_RIGHT_LANGUAGE);
+  const colorScheme = useColorScheme();
+  const backgroundColor = useThemeColor({}, 'background');
+  const transcriptBackgroundColor = useThemeColor({}, 'transcriptContainer');
+  const textColor = useThemeColor({}, 'text');
 
   return (
     <>
-      <StatusBar style="light" />
-      <SafeAreaView style={styles.container}>
+      <StatusBar style={colorScheme === 'dark' ? "light" : "dark"} />
+      <SafeAreaView style={[styles.container, { backgroundColor }]}>
         <View style={styles.leftLanguageContainer}>
           <LanguageSelector
             position="left"
@@ -60,8 +66,8 @@ export default function ConvoScreen() {
           />
         </View>
         
-        <View style={styles.transcriptContainer}>
-          <Text style={styles.text}>{transcript}</Text>
+        <View style={[styles.transcriptContainer, { backgroundColor: transcriptBackgroundColor }]}>
+          <Text style={[styles.text, { color: textColor }]}>{transcript}</Text>
         </View>
       </SafeAreaView>
     </>

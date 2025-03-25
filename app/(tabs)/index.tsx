@@ -12,6 +12,12 @@ export default function HomeScreen() {
   const [sound, setSound] = useState();
 
   async function playSound() {
+    await Audio.setAudioModeAsync({
+            allowsRecordingIOS: false,
+            staysActiveInBackground: false,
+            playsInSilentModeIOS: false,
+          });
+    
     console.log('Loading Sound');
     const { sound } = await Audio.Sound.createAsync(
       require('@/assets/ring.mp3')
