@@ -17,8 +17,8 @@ Deno.serve(async (req) => {
       },
       body: JSON.stringify({
         model: "gpt-4o-realtime-preview-2024-12-17",
-        voice: "verse",
-        instructions: "Be a helpful realtime translator."
+        voice: "shimmer",
+        instructions: "Be a helpful realtime translator. Strict to follow the instructions.",
       }),
     });
 
