@@ -10,7 +10,7 @@ export const Colors = {
   light: {
     transcriptContainer: 'rgba(240,240,240,0.8)',
     text: '#11181C',
-    background: '#fff',
+    background: '#ffffff',
     tint: tintColorLight,
     icon: '#687076',
     tabIconDefault: '#687076',
@@ -19,7 +19,7 @@ export const Colors = {
   },
   dark: {
     text: '#ECEDEE',
-    background: '#151718',
+    background: '#000000',
     transcriptContainer: 'rgba(30,30,30,0.8)',
     tint: tintColorDark,
     icon: '#9BA1A6',

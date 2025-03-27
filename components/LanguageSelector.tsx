@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
   touchableChinese: {
     position: 'absolute',
     top: -100, 
-    right: 30, 
+    right: 35, 
     padding: 10,
     zIndex: 10,
   },
