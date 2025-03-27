@@ -1,5 +1,6 @@
 import React, { useRef, useMemo } from 'react';
-import { View, Text, StyleSheet, StyleProp, ViewStyle, Platform } from 'react-native';
+import { View, StyleSheet, StyleProp, ViewStyle, Platform } from 'react-native';
+import { ThemedText } from './ThemedText';
 import { IconSymbol } from './ui/IconSymbol.ios';
 import { useThemeColor } from '../hooks/useThemeColor';
 import { MenuView, MenuComponentRef, MenuAction } from '@react-native-menu/menu';
@@ -90,10 +91,10 @@ export default function LanguageSelector({
               }}
               actions={leftMenuActions}
             >
-              <Text style={[styles.languageTitle, { color: textColor }]}>
+              <ThemedText style={styles.languageTitle}>
                 {getLanguageDisplayName(leftLanguage)} 
                 <IconSymbol name="chevron.up.chevron.down" size={14} color={textColor} style={styles.iconSymbol} />
-              </Text>
+              </ThemedText>
             </MenuView>
           </View>
         </View>
@@ -118,10 +119,10 @@ export default function LanguageSelector({
               }}
               actions={rightMenuActions}
             >
-              <Text style={[styles.languageTitle, { color: textColor }]}>
+              <ThemedText style={styles.languageTitle}>
                 {getLanguageDisplayName(rightLanguage)} 
                 <IconSymbol name="chevron.up.chevron.down" size={14} color={textColor} style={styles.iconSymbol} />
-              </Text>
+              </ThemedText>
             </MenuView>
           </View>
         </View>
@@ -159,7 +160,6 @@ const styles = StyleSheet.create({
   languageTitle: {
     color: '#ffffff',
     fontSize: 16,
-    fontWeight: 'bold',
   },
   iconSymbol: {
     marginLeft: 2,
@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
   touchableChinese: {
     position: 'absolute',
     top: -100, 
-    right: 35, 
+    right: 32, 
     padding: 10,
     zIndex: 10,
   },

@@ -26,11 +26,9 @@
         <action android:name="android.intent.action.VIEW"/>
         <category android:name="android.intent.category.DEFAULT"/>
         <category android:name="android.intent.category.BROWSABLE"/>
-        <data android:scheme="myapp"/>
+        <data android:scheme="com.pevanq.expotest"/>
         <data android:scheme="com.pevanq.expotest"/>
         <data android:scheme="exp+convo"/>
-        <data android:scheme="com.yourapp.id"/>
-        <data android:scheme="com.pevanq.expotest"/>
       </intent-filter>
       <intent-filter android:autoVerify="true" data-generated="true">
         <action android:name="android.intent.action.VIEW"/>
