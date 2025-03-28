@@ -10,7 +10,8 @@ import {
   Platform,
   TextInput,
   KeyboardAvoidingView,
-  ScrollView
+  ScrollView,
+  Alert
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useRouter } from 'expo-router';
@@ -104,32 +105,12 @@ export default function LoginScreen() {
     }
   }
 
-  async function signInWithProvider(provider: 'google' | 'facebook') {
-    try {
-      setLoading(true);
-      setError(null);
-      
-      const { data, error } = await supabase.auth.signInWithOAuth({
-        provider,
-        options: {
-          redirectTo: Platform.OS === 'web' 
-            ? window.location.origin 
-            : 'com.pevanq.expotest://login-callback',
-          scopes: provider === 'google' ? 'email profile' : 'email'
-        }
-      });
-      
-      if (error) throw error;
-      
-      // The auth flow will redirect the user away from the app
-      // When they return, the useEffect hook will check their session
-      // and redirect them to the convo screen if they're signed in
-    } catch (err: any) {
-      console.error('Error signing in:', err);
-      setError(err.message || 'An error occurred during sign in');
-    } finally {
-      setLoading(false);
-    }
+  function signInWithProvider(provider: 'google' | 'facebook') {
+    Alert.alert(
+      'You caught me!',
+      `Sorry, ${provider.charAt(0).toUpperCase() + provider.slice(1)} authentication is not yet implemented.`,
+      [{ text: 'You have email, right?' }]
+    );
   }
 
   return (
