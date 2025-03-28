@@ -10,16 +10,15 @@
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.pevanq.expotest",
-      "buildNumber": "4",
       "icon": {
         "dark": "./assets/images/ios-dark.png",
         "light": "./assets/images/ios-light.png"
       },
-      "infoPlist": {  
+      "infoPlist": {
         "NSCameraUsageDescription": "This app uses the camera to detect the scene",
-        "NSMicrophoneUsageDescription": "This app uses the microphone to let you speak to translator."  
-      }
+        "NSMicrophoneUsageDescription": "This app uses the microphone to let you speak to translator."
+      },
+      "bundleIdentifier": "com.pevanq.expotest"
     },
     "android": {
       "adaptiveIcon": {
@@ -36,7 +35,10 @@
               "scheme": "com.pevanq.expotest"
             }
           ],
-          "category": ["BROWSABLE", "DEFAULT"]
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
         }
       ]
     },
