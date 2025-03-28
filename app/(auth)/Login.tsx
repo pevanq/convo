@@ -25,7 +25,7 @@ export default function LoginScreen() {
   const [error, setError] = useState<string | null>(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [isLogin, setIsLogin] = useState(true);
+  const [isLogin, setIsLogin] = useState(false);
   const [showOAuthOptions, setShowOAuthOptions] = useState(true);
   const colorScheme = useColorScheme();
   const backgroundColor = useThemeColor({}, 'background');
@@ -138,8 +138,14 @@ export default function LoginScreen() {
           </View>
           
           {error && (
-            <View style={styles.errorContainer}>
-              <Text style={styles.errorText}>{error}</Text>
+            <View style={[
+              styles.errorContainer,
+              error === 'Please check your email for a confirmation link.' && { backgroundColor: '#e8f5e9' }
+            ]}>
+              <Text style={[
+                styles.errorText,
+                error === 'Please check your email for a confirmation link.' && { color: '#2e7d32' }
+              ]}>{error}</Text>
             </View>
           )}
           

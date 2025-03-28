@@ -18,7 +18,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#007AFF',
     borderRadius: 20,
     paddingVertical: 10,
-    paddingHorizontal: 15, // Adjust this value to change the horizontal padding
+    paddingHorizontal: 14, // Adjust this value to change the horizontal padding
     marginVertical: 10,
     width: 150, // Set a fixed width for the button
     alignSelf: 'center', // Center the button horizontally
