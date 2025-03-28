@@ -14,6 +14,10 @@
       "icon": {
         "dark": "./assets/images/ios-dark.png",
         "light": "./assets/images/ios-light.png"
+      },
+      "infoPlist": {  
+        "NSCameraUsageDescription": "This app uses the camera to detect the scene",
+        "NSMicrophoneUsageDescription": "This app uses the microphone to let you speak to translator."  
       }
     },
     "android": {
