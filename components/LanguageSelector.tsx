@@ -91,7 +91,7 @@ export default function LanguageSelector({
               }}
               actions={leftMenuActions}
             >
-              <ThemedText style={styles.languageTitle}>
+              <ThemedText style={[styles.languageTitle, { color: textColor }]}>
                 {getLanguageDisplayName(leftLanguage)} 
                 <IconSymbol name="chevron.up.chevron.down" size={14} color={textColor} style={styles.iconSymbol} />
               </ThemedText>
@@ -119,7 +119,7 @@ export default function LanguageSelector({
               }}
               actions={rightMenuActions}
             >
-              <ThemedText style={styles.languageTitle}>
+              <ThemedText style={[styles.languageTitle, { color: textColor }]}>
                 {getLanguageDisplayName(rightLanguage)} 
                 <IconSymbol name="chevron.up.chevron.down" size={14} color={textColor} style={styles.iconSymbol} />
               </ThemedText>
@@ -158,7 +158,6 @@ const styles = StyleSheet.create({
     zIndex: -1,
   },
   languageTitle: {
-    color: '#ffffff',
     fontSize: 16,
   },
   iconSymbol: {

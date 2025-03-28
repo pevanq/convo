@@ -29,10 +29,6 @@ export default function HomeScreen() {
             Simply select two languages, press the button, and start your conversation! If something doesn't seem right or it isn't responding as expected, you can restart the conversation anytime.
           </ThemedText>
           
-          <ThemedText style={styles.paragraph}>
-            Please note that if you're using an iPhone Mini or Max, the UI may appear slightly misaligned. Optimization is still in progress—thank you for your patience!
-          </ThemedText>
-          
           <ThemedText style={[styles.paragraph, styles.note]}>
             The developer is currently on a journey along the Camino de Santiago (French Way), probably lost in deep thought (or just lost). Wish him luck!
           </ThemedText>
