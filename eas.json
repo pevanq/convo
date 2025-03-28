@@ -17,7 +17,8 @@
     "testflight": {
       "distribution": "store",
       "ios": {
-        "resourceClass": "default"
+        "resourceClass": "default",
+        "autoIncrement": true
       }
     }
   },
