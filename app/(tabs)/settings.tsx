@@ -66,7 +66,8 @@ export default function SettingsScreen() {
           </TouchableOpacity>
         </View>
 
-        <View style={[styles.section, { backgroundColor: bubbleBackground }]}>
+        {/* Uncomment the following sections to add more settings */}
+        {/* <View style={[styles.section, { backgroundColor: bubbleBackground }]}>
           <Text style={[styles.sectionHeader, { color: textColor }]}>App</Text>
           
           <TouchableOpacity style={styles.settingItem}>
@@ -118,7 +119,8 @@ export default function SettingsScreen() {
             </View>
             <IconSymbol name="chevron.right" size={18} color={iconColor} />
           </TouchableOpacity>
-        </View>
+        </View> */}
+
       </ScrollView>
     </SafeAreaView>
   );

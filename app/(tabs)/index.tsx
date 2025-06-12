@@ -28,10 +28,6 @@ export default function HomeScreen() {
           <ThemedText style={styles.paragraph}>
             Simply select two languages, press the button, and start your conversation! If something doesn't seem right or it isn't responding as expected, you can restart the conversation anytime.
           </ThemedText>
-          
-          <ThemedText style={[styles.paragraph, styles.note]}>
-            The developer is currently on a journey along the Camino de Santiago (French Way), probably lost in deep thought (or just lost). Wish him luck!
-          </ThemedText>
         </ThemedView>
       </ScrollView>
     </SafeAreaView>

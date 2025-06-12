@@ -210,6 +210,7 @@ export default function LoginScreen() {
               </Text>
             </TouchableOpacity>
             
+            {/* Uncomment this section when Facebook authentication is implemented
             <TouchableOpacity
               style={[styles.button, styles.facebookButton]}
               onPress={() => signInWithProvider('facebook')}
@@ -222,7 +223,8 @@ export default function LoginScreen() {
               <Text style={styles.facebookButtonText}>
                 {isLogin ? 'Sign in with Facebook' : 'Register with Facebook'}
               </Text>
-            </TouchableOpacity>
+            </TouchableOpacity> */}
+            
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
