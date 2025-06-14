@@ -18,6 +18,8 @@ import { useRouter } from 'expo-router';
 import { supabase } from '../../utils/supabase';
 import { useThemeColor } from '../../hooks/useThemeColor';
 import { useColorScheme } from '../../hooks/useColorScheme';
+import { GoogleSignInButton } from '../../components/GoogleSignInButton';
+import { setupGoogleOAuthHandler } from '../../utils/googleAuth';
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -43,6 +45,12 @@ export default function LoginScreen() {
     }, 100);
     
     return () => clearTimeout(timeout);
+  }, []);
+
+  // Setup Google OAuth deep link handler
+  useEffect(() => {
+    const cleanup = setupGoogleOAuthHandler();
+    return cleanup;
   }, []);
 
   async function checkSession() {
@@ -105,13 +113,11 @@ export default function LoginScreen() {
     }
   }
 
-  function signInWithProvider(provider: 'google' | 'facebook') {
-    Alert.alert(
-      'You caught me!',
-      `Sorry, ${provider.charAt(0).toUpperCase() + provider.slice(1)} authentication is not yet implemented.`,
-      [{ text: 'You have email, right?' }]
-    );
-  }
+  // Handle Google OAuth success
+  const handleGoogleAuthSuccess = () => {
+    console.log('Google authentication successful');
+    // The auth state change listener in _layout.tsx will handle the redirect
+  };
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor }]}>
@@ -196,19 +202,15 @@ export default function LoginScreen() {
           </View>
           
           <View style={styles.buttonContainer}>
-            <TouchableOpacity
-              style={[styles.button, styles.googleButton]}
-              onPress={() => signInWithProvider('google')}
-              disabled={loading}
-            >
-              <Image 
-                source={{ uri: 'https://developers.google.com/identity/images/g-logo.png' }} 
-                style={styles.buttonIcon} 
-              />
-              <Text style={styles.googleButtonText}>
-                {isLogin ? 'Sign in with Google' : 'Register with Google'}
-              </Text>
-            </TouchableOpacity>
+            <GoogleSignInButton
+              onSuccess={() => {
+                // The auth state change listener will handle the redirect
+                console.log('Google sign-in successful');
+              }}
+              onError={(error) => {
+                setError(error.message);
+              }}
+            />
             
             {/* Uncomment this section when Facebook authentication is implemented
             <TouchableOpacity
