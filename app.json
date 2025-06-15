@@ -52,12 +52,6 @@
           "resizeMode": "contain",
           "backgroundColor": "#ffffff"
         }
-      ],
-      [
-        "expo-auth-session",
-        {
-          "schemes": ["com.pevanq.expotest"]
-        }
       ]
     ],
     "experiments": {

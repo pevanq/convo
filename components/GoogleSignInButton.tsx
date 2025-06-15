@@ -6,6 +6,7 @@ import {
   ActivityIndicator,
   View,
   Alert,
+  Image,
 } from 'react-native';
 import { useThemeColor } from '../hooks/useThemeColor';
 import { signInWithGoogle } from '../utils/googleAuth';
@@ -55,9 +56,11 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
           <ActivityIndicator size="small" color={textColor} />
         ) : (
           <>
-            <View style={styles.iconContainer}>
-              <Text style={styles.googleIcon}>G</Text>
-            </View>
+            <Image
+              source={require('../assets/images/google-logo.png')}
+              style={styles.googleIcon}
+              resizeMode="contain"
+            />
             <Text style={[styles.text, { color: textColor }]}>
               Continue with Google
             </Text>
@@ -90,19 +93,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  iconContainer: {
-    marginRight: 12,
+  googleIcon: {
     width: 20,
     height: 20,
-    borderRadius: 10,
-    backgroundColor: '#4285f4',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  googleIcon: {
-    color: 'white',
-    fontSize: 12,
-    fontWeight: 'bold',
+    marginRight: 12,
   },
   text: {
     fontSize: 16,
