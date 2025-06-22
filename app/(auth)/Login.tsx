@@ -205,7 +205,7 @@ export default function LoginScreen() {
             <GoogleSignInButton
               onSuccess={() => {
                 // The auth state change listener will handle the redirect
-                console.log('Google sign-in successful');
+                console.log('Google sign-in starting');
               }}
               onError={(error) => {
                 setError(error.message);
