@@ -38,3 +38,5 @@ yarn-error.*
 
 # macOS files
 ._*
+
+SSL/
