@@ -30,11 +30,14 @@ export default function SettingsScreen() {
           style: 'destructive',
           onPress: async () => {
             try {
-              await supabase.auth.signOut();
-              // The auth state change listener in _layout.tsx will handle the redirect
+              console.log('Attempting to sign out...');
+              
+              // First sign out the user
+              await supabase.auth.signOut({ scope: 'global' });
+              console.log('User signed out');
+              
             } catch (error) {
               console.error('Error signing out:', error);
-              Alert.alert('Error', 'Failed to sign out. Please try again.');
             }
           },
         },

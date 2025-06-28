@@ -9,7 +9,7 @@ WebBrowser.maybeCompleteAuthSession(); // required for web only
 
 const redirectTo = makeRedirectUri({
   scheme: 'com.pevanq.expotest',
-  path: '/auth/callback',
+  path: '/(tabs)/convo', // Changed to redirect to your main app screen
 });
 
 const createSessionFromUrl = async (url: string) => {
@@ -70,7 +70,8 @@ export const signInWithGoogle = async () => {
 // Setup deep link handler
 export const setupGoogleOAuthHandler = () => {
   const handleDeepLink = async (url: string) => {
-    if (url.includes('/auth/callback')) {
+    // Updated to handle the new redirect path
+    if (url.includes('/(tabs)/convo')) {
       await createSessionFromUrl(url);
     }
   };

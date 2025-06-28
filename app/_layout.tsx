@@ -44,7 +44,7 @@ function useProtectedRoute(user: any) {
       // redirect to the convo page
       router.replace('/(tabs)/convo');
     }
-  }, [user, segments, isNavigationReady]);
+  }, [user, segments, isNavigationReady, router]); // Added router to dependencies
 }
 
 export default function RootLayout() {

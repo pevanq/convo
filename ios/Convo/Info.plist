@@ -37,6 +37,12 @@
           <string>exp+convo</string>
         </array>
       </dict>
+      <dict>
+        <key>CFBundleURLSchemes</key>
+        <array>
+          <string>com.googleusercontent.apps.409285462416-60rlof5q53d2aufq8vnj0vo901l97m9r</string>
+        </array>
+      </dict>
     </array>
     <key>CFBundleVersion</key>
     <string>1</string>
