@@ -133,7 +133,10 @@ export default function LoginScreen() {
         >
           <View style={styles.logoContainer}>
             <Image 
-              source={require('../../assets/images/splash-icon.png')} 
+              source={colorScheme === 'dark' 
+                ? require('../../assets/images/icon-white-transparent.png')
+                : require('../../assets/images/icon-dark-transparent.png')
+              } 
               style={styles.logo} 
               resizeMode="contain"
             />
