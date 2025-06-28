@@ -99,8 +99,8 @@ export default function SessionControl({
     
     try {
       // Get an ephemeral key from the Supabase Edge Function:
-      //const { data, error } = await supabase.functions.invoke('realtime');  // Use the full version for better quality
-      const { data, error } = await supabase.functions.invoke('realtime_mini');  // Use the mini version for lower cost
+      const { data, error } = await supabase.functions.invoke('realtime');  // Use the full version for better quality
+      // const { data, error } = await supabase.functions.invoke('realtime_mini');  // Use the mini version for lower cost
       if (error) throw error;
       const EPHEMERAL_KEY = data.client_secret.value;
       console.log('token response', EPHEMERAL_KEY);
