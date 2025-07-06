@@ -4,7 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from '../../hooks/useColorScheme';
 import { useThemeColor } from '../../hooks/useThemeColor';
 import LanguageSelector from '../../components/LanguageSelector';
-import SessionControl from '../../components/SessionControl';
+import SessionControl from '../../components/ConvoSessionControl';
 import { LanguageCode, DEFAULT_LEFT_LANGUAGE, DEFAULT_RIGHT_LANGUAGE } from '../../constants/Languages';
 
 export default function ConvoScreen() {

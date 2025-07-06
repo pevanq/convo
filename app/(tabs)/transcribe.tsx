@@ -1,41 +1,92 @@
-import { StyleSheet, Platform, ScrollView, View, Button, Text } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
-import { useThemeColor } from '@/hooks/useThemeColor';
-import { MenuView, MenuComponentRef } from '@react-native-menu/menu';
-import { useRef, useState, useEffect } from 'react';
-import { Audio } from 'expo-av';
+import React, { useState } from 'react';
+import { SafeAreaView, StyleSheet, View, Text } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { useColorScheme } from '../../hooks/useColorScheme';
+import { useThemeColor } from '../../hooks/useThemeColor';
+import LanguageSelector from '../../components/LanguageSelector';
+import SessionControl from '../../components/TranscribeSessionControl';
+import { LanguageCode, DEFAULT_LEFT_LANGUAGE, DEFAULT_RIGHT_LANGUAGE } from '../../constants/Languages';
 
-export default function HomeScreen() {
+export default function TranscribeScreen() {
+  const [transcript, setTranscript] = useState('');
+  const [language, setLanguage] = useState<LanguageCode>(DEFAULT_LEFT_LANGUAGE);
+  const colorScheme = useColorScheme();
   const backgroundColor = useThemeColor({}, 'background');
+  const transcriptBackgroundColor = useThemeColor({}, 'transcriptContainer');
+  const textColor = useThemeColor({}, 'text');
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor }]}>
-      <ScrollView style={[styles.container, { backgroundColor }]}>
-        <ThemedView style={styles.titleContainer}>
-          <ThemedText type="title">Transcribe</ThemedText>
-        </ThemedView>
-      </ScrollView>
-    </SafeAreaView>
+    <>
+      <StatusBar style={colorScheme === 'dark' ? "light" : "dark"} />
+      <SafeAreaView style={[styles.container, { backgroundColor }]}>
+        <View style={styles.leftLanguageContainer}>
+          <LanguageSelector
+            position="left"
+            leftLanguage={language}
+            rightLanguage={language} // Using same language for both props for compatibility
+            onSelectLanguage={(lang, position) => {
+              setLanguage(lang);
+            }}
+          />
+        </View>
+        
+        <View style={styles.buttonContainer}>
+          <SessionControl 
+            language={language}
+            onTranscriptUpdate={setTranscript}
+          />
+        </View>
+        
+        <View style={[styles.transcriptContainer, { backgroundColor: transcriptBackgroundColor }]}>
+          <Text style={[styles.text, { color: textColor }]}>{transcript}</Text>
+        </View>
+      </SafeAreaView>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-  },
   container: {
     flex: 1,
+    backgroundColor: '#000000',
     padding: 16,
+    position: 'relative', // Make this the positioning reference
   },
-  titleContainer: {
-    flexDirection: 'row',
+  leftLanguageContainer: {
+    position: 'absolute',
+    top: 135,
+    left: 0,
+    right: 0,
     alignItems: 'center',
-    gap: 8,
-    marginBottom: 16,
   },
-  bodyContainer: {
-    marginBottom: 16,
+  rightLanguageContainer: {
+    position: 'absolute',
+    top: 225,
+    left: 100,
+    right: -250,
+    alignItems: 'center',
+  },
+  buttonContainer: {
+    position: 'absolute',
+    top: 220,
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+  },
+  transcriptContainer: {
+    position: 'absolute',
+    bottom: 110, // Position from bottom
+    left: '2.5%', // Center horizontally (100% - 95%)/2
+    padding: 20,
+    borderRadius: 30,
+    backgroundColor: 'rgba(30, 30, 30, 0.8)',
+    width: '95%',
+    height: '40%', // Now this won't affect other components
+  },
+  text: { 
+    textAlign: 'center', 
+    fontSize: 20, 
+    color: '#ffffff',
+    lineHeight: 28,
   },
 });
