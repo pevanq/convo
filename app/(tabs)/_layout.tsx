@@ -27,24 +27,31 @@ export default function TabLayout() {
         }),
       }}>
       <Tabs.Screen
-        name="index"
+        name="transcribe"
         options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
+          title: 'Transcribe',
+          tabBarIcon: ({ color }) => <IconSymbol size={25} name="microphone.badge.ellipsis.fill" color={color} />,
         }}
       />
       <Tabs.Screen
         name="convo"
         options={{
           title: 'Convo',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="person.2.wave.2.fill" color={color} />,
+          tabBarIcon: ({ color }) => <IconSymbol size={30} name="person.2.wave.2.fill" color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="history"
+        options={{
+          title: 'History',
+          tabBarIcon: ({ color }) => <IconSymbol size={25} name="clock.fill" color={color} />,
         }}
       />
       <Tabs.Screen
         name="settings"
         options={{
           title: 'Settings',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="gear" color={color} />,
+          tabBarIcon: ({ color }) => <IconSymbol size={25} name="gear" color={color} />,
         }}
       />
     </Tabs>

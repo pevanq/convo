@@ -1,6 +1,5 @@
 import { StyleSheet, Platform, ScrollView, View, Button, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { HelloWave } from '@/components/HelloWave';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { useThemeColor } from '@/hooks/useThemeColor';
@@ -15,19 +14,7 @@ export default function HomeScreen() {
     <SafeAreaView style={[styles.safeArea, { backgroundColor }]}>
       <ScrollView style={[styles.container, { backgroundColor }]}>
         <ThemedView style={styles.titleContainer}>
-          <ThemedText type="title">Welcome!</ThemedText>
-          <HelloWave />
-        </ThemedView>
-        <ThemedView style={styles.bodyContainer}>
-          <ThemedText type="subtitle">Thank you for using Convo</ThemedText>
-          
-          <ThemedText style={styles.paragraph}>
-            Convo is a real-time language translation app that makes it easy to communicate with people who speak different languages.
-          </ThemedText>
-          
-          <ThemedText style={styles.paragraph}>
-            Simply select two languages, press the button, and start your conversation! If something doesn't seem right or it isn't responding as expected, you can restart the conversation anytime.
-          </ThemedText>
+          <ThemedText type="title">Transcribe</ThemedText>
         </ThemedView>
       </ScrollView>
     </SafeAreaView>
@@ -50,13 +37,5 @@ const styles = StyleSheet.create({
   },
   bodyContainer: {
     marginBottom: 16,
-  },
-  paragraph: {
-    marginTop: 12,
-    lineHeight: 22,
-  },
-  note: {
-    marginTop: 16,
-    fontStyle: 'italic',
   },
 });
