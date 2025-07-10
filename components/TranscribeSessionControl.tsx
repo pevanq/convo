@@ -1,69 +1,13 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Platform } from 'react-native';
 import { supabase } from '../utils/supabase';
-import { Audio } from 'expo-av';
 import { LanguageCode, getLanguageDisplayName } from '../constants/Languages';
 import StartConvoButton from './StartConvoButton';
 import InCallManager from 'react-native-incall-manager';
-
-// Import WebRTC components based on platform
-let mediaDevices: any;
-let RTCPeerConnection: any;
-let MediaStream: any;
-
-// For web platform
-if (Platform.OS === 'web') {
-  // Web implementation uses the built-in WebRTC APIs
-  mediaDevices = navigator.mediaDevices;
-  RTCPeerConnection = window.RTCPeerConnection;
-  MediaStream = window.MediaStream;
-} else {
-  // For native platforms (iOS/Android), directly use react-native-webrtc
-  try {
-    const {
-      mediaDevices: nativeMediaDevices,
-      RTCPeerConnection: nativeRTCPeerConnection,
-      MediaStream: nativeMediaStream,
-    } = require('react-native-webrtc');
-    
-    mediaDevices = nativeMediaDevices;
-    RTCPeerConnection = nativeRTCPeerConnection;
-    MediaStream = nativeMediaStream;
-  } catch (error) {
-    console.error('Failed to load react-native-webrtc components:', error);
-    
-    // Mock implementation in case of failure (same as your existing code)
-    class MockMediaStream {
-      getTracks(): any[] { return []; }
-      getVideoTracks(): any[] { return []; }
-      addTrack(track: any): void {}
-    }
-    
-    class MockRTCPeerConnection {
-      addEventListener(event: string, callback: (e: any) => void): void {}
-      createDataChannel(label: string): any { 
-        return { 
-          addEventListener(event: string, callback: (e: any) => void) {}, 
-          send(data: string): void {}, 
-          close(): void {} 
-        }; 
-      }
-      async createOffer(): Promise<any> { return {}; }
-      async setLocalDescription(desc: any): Promise<void> {}
-      async setRemoteDescription(desc: any): Promise<void> {}
-      addTrack(track: any): void {}
-      close(): void {}
-    }
-    
-    MediaStream = MockMediaStream;
-    RTCPeerConnection = MockRTCPeerConnection;
-    mediaDevices = {
-      async getUserMedia(constraints: any): Promise<MockMediaStream> { 
-        return new MockMediaStream(); 
-      }
-    };
-  }
-}
+import {
+  mediaDevices,
+  RTCPeerConnection,
+  MediaStream,
+} from 'react-native-webrtc';
 
 interface SessionControlProps {
   language: LanguageCode;
