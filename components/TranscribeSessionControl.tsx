@@ -87,21 +87,27 @@ export default function SessionControl({
   const remoteMediaStream = useRef<MediaStream>(new MediaStream());
   const isVoiceOnly = true;
 
-  async function startSession() {
-    // If already connecting or active, don't start another session
-    if (isConnecting || isSessionActive) {
-      return;
-    }
-    
-    setIsConnecting(true);
-    
+  async function getEphemeralKey() {
     try {
       // Get an ephemeral key from the Supabase Edge Function:
-      const { data, error } = await supabase.functions.invoke('transcribe');  // Use the full version for better quality
+      const { data, error } = await supabase.functions.invoke('transcribe_mini');
       if (error) throw error;
+      
+      console.log('Transcribe_mini response:', data);
+      console.log('client_secret structure:', data.client_secret);
+      
       const EPHEMERAL_KEY = data.client_secret.value;
       console.log('token response', EPHEMERAL_KEY);
-    
+
+      return { ephemeralKey: EPHEMERAL_KEY };
+    } catch (error) {
+      console.error('Failed to get ephemeral key:', error);
+      throw error;
+    }
+  }
+
+  async function establishWebRTCConnection(ephemeralKey: string) {
+    try {
       InCallManager.start({ media: 'audio' });
       InCallManager.setForceSpeakerphoneOn(true);
       
@@ -148,22 +154,65 @@ export default function SessionControl({
       await pc.setLocalDescription(offer);
 
       const baseUrl = 'https://api.openai.com/v1/realtime';
+      
+      console.log('Sending SDP offer:', offer.sdp);
+      
+      // Send SDP offer to create and establish the transcription session
       const sdpResponse = await fetch(`${baseUrl}`, {
         method: 'POST',
         body: offer.sdp,
         headers: {
-          Authorization: `Bearer ${EPHEMERAL_KEY}`,
+          'Authorization': `Bearer ${ephemeralKey}`,
           'Content-Type': 'application/sdp',
         },
       });
 
+      // Check if the response is successful
+      if (!sdpResponse.ok) {
+        const errorText = await sdpResponse.text();
+        throw new Error(`SDP request failed: ${sdpResponse.status} - ${errorText}`);
+      }
+
+      const sdpText = await sdpResponse.text();
+      console.log('Received SDP answer:', sdpText);
+      
+      // Validate that we received a non-empty SDP response
+      if (!sdpText || sdpText.trim().length === 0) {
+        throw new Error('Received empty SDP response from server');
+      }
+
       const answer = {
-        type: 'answer',
-        sdp: await sdpResponse.text(),
+        type: 'answer' as RTCSdpType,
+        sdp: sdpText,
       };
+      
+      console.log('Setting remote description with answer:', answer);
       await pc.setRemoteDescription(answer);
 
       peerConnection.current = pc;
+    } catch (error) {
+      console.error('Failed to establish WebRTC connection:', error);
+      throw error;
+    }
+  }
+
+  async function startSession() {
+    // If already connecting or active, don't start another session
+    if (isConnecting || isSessionActive) {
+      return;
+    }
+    
+    setIsConnecting(true);
+    
+    try {
+      console.log('Getting ephemeral key...');
+      const { ephemeralKey } = await getEphemeralKey();
+      
+      // Step 2: Establish WebRTC connection (this creates the session)
+      console.log('Establishing WebRTC connection...');
+      await establishWebRTCConnection(ephemeralKey);
+      
+      console.log('Session started successfully');
     } catch (error) {
       console.error('Failed to start session:', error);
       stopSession();
@@ -227,8 +276,8 @@ export default function SessionControl({
         setIsSessionActive(true);
         setEvents([]);
         
-        // Send initial session configuration
-        sendSessionUpdate();
+        // Send client session configuration
+        updateSession();
         
         // Enable continuous audio input for real-time transcription
         enableContinuousAudioInput();
@@ -237,35 +286,22 @@ export default function SessionControl({
   }, [dataChannel]);
   
   // Function to create and send session update event
-  const sendSessionUpdate = () => {
+  const updateSession = () => {
     if (!dataChannel || !isSessionActive) return;
     
     const event = {
-      type: 'session.update',
+      type: 'transcription_session.update',
       session: {
-        model: 'gpt-4o-mini-transcribe',
-        instructions: `You are a real-time transcription assistant. 
-- Transcribe the spoken audio input to text in ${getLanguageDisplayName(language)}.
-- Provide accurate, word-for-word transcription.
-- Handle multiple speakers if present.
-- Maintain proper punctuation and formatting.
-- Do not translate or interpret - only transcribe what is spoken.`,
-        input_audio_format: 'pcm16',
-        output_audio_format: 'pcm16',
-        voice: 'alloy',
-        turn_detection: {
-          type: 'server_vad',
-          threshold: 0.5,
-          prefix_padding_ms: 300,
-          silence_duration_ms: 200
-        }
+        input_audio_transcription: {
+          language: getLanguageDisplayName(language),
+          prompt: '',
+        },
       },
     };
     
     dataChannel.send(JSON.stringify(event));
   };
   
-  // Function to enable continuous audio input for real-time transcription
   const enableContinuousAudioInput = () => {
     if (!dataChannel || !isSessionActive) return;
     
@@ -278,11 +314,6 @@ export default function SessionControl({
     
     console.log('Continuous audio input enabled for transcription');
   };
-  
-  // Update instructions when language changes during an active session
-  useEffect(() => {
-    sendSessionUpdate();
-  }, [language, dataChannel, isSessionActive]);
 
   return (
     <>
