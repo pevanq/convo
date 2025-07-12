@@ -9,8 +9,8 @@ import { LanguageCode, DEFAULT_LEFT_LANGUAGE, DEFAULT_RIGHT_LANGUAGE } from '../
 
 export default function ConvoScreen() {
   const [transcript, setTranscript] = useState('');
-  const [leftLanguage, setLeftLanguage] = useState<LanguageCode>(DEFAULT_LEFT_LANGUAGE);
-  const [rightLanguage, setRightLanguage] = useState<LanguageCode>(DEFAULT_RIGHT_LANGUAGE);
+  const [sourceLanguage, setsourceLanguage] = useState<LanguageCode>(DEFAULT_LEFT_LANGUAGE);
+  const [targetLanguage, settargetLanguage] = useState<LanguageCode>(DEFAULT_RIGHT_LANGUAGE);
   const colorScheme = useColorScheme();
   const backgroundColor = useThemeColor({}, 'background');
   const transcriptBackgroundColor = useThemeColor({}, 'transcriptContainer');
@@ -20,39 +20,39 @@ export default function ConvoScreen() {
     <>
       <StatusBar style={colorScheme === 'dark' ? "light" : "dark"} />
       <SafeAreaView style={[styles.container, { backgroundColor }]}>
-        <View style={styles.leftLanguageContainer}>
+        <View style={styles.sourceLanguageContainer}>
           <LanguageSelector
             position="left"
-            leftLanguage={leftLanguage}
-            rightLanguage={rightLanguage}
+            sourceLanguage={sourceLanguage}
+            targetLanguage={targetLanguage}
             onSelectLanguage={(lang, position) => {
               if (position === 'left') {
                 // If trying to select the same language that's in the right bubble
-                if (lang === rightLanguage) {
+                if (lang === targetLanguage) {
                   // Swap the languages
-                  setRightLanguage(leftLanguage);
+                  settargetLanguage(sourceLanguage);
                 }
                 // Set the new left language
-                setLeftLanguage(lang);
+                setsourceLanguage(lang);
               }
             }}
           />
         </View>
 
-        <View style={styles.rightLanguageContainer}>
+        <View style={styles.targetLanguageContainer}>
           <LanguageSelector
             position="right"
-            leftLanguage={leftLanguage}
-            rightLanguage={rightLanguage}
+            sourceLanguage={sourceLanguage}
+            targetLanguage={targetLanguage}
             onSelectLanguage={(lang, position) => {
               if (position === 'right') {
                 // If trying to select the same language that's in the left bubble
-                if (lang === leftLanguage) {
+                if (lang === sourceLanguage) {
                   // Swap the languages
-                  setLeftLanguage(rightLanguage);
+                  setsourceLanguage(targetLanguage);
                 }
                 // Set the new right language
-                setRightLanguage(lang);
+                settargetLanguage(lang);
               }
             }}
           />
@@ -60,8 +60,8 @@ export default function ConvoScreen() {
         
         <View style={styles.buttonContainer}>
           <SessionControl 
-            leftLanguage={leftLanguage}
-            rightLanguage={rightLanguage}
+            sourceLanguage={sourceLanguage}
+            targetLanguage={targetLanguage}
             onTranscriptUpdate={setTranscript}
           />
         </View>
@@ -81,14 +81,14 @@ const styles = StyleSheet.create({
     padding: 16,
     position: 'relative', // Make this the positioning reference
   },
-  leftLanguageContainer: {
+  sourceLanguageContainer: {
     position: 'absolute',
     top: 225,
     left: 10,
     right: 0,
     alignItems: 'center',
   },
-  rightLanguageContainer: {
+  targetLanguageContainer: {
     position: 'absolute',
     top: 225,
     left: 100,

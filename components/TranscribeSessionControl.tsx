@@ -10,12 +10,12 @@ import {
 } from 'react-native-webrtc';
 
 interface SessionControlProps {
-  language: LanguageCode;
+  sourceLanguage: LanguageCode;
   onTranscriptUpdate: (transcript: string) => void;
 }
 
 export default function SessionControl({ 
-  language, 
+  sourceLanguage, 
   onTranscriptUpdate 
 }: SessionControlProps) {
   const [isSessionActive, setIsSessionActive] = useState(false);
@@ -196,7 +196,6 @@ export default function SessionControl({
       // Append new server events to the list
       dataChannel.addEventListener('message', async (e: any) => {
         const data = JSON.parse(e.data);
-        console.log('dataChannel message', data);
         setEvents((prev) => [data, ...prev]);
         
         // Handle different transcription events
@@ -237,7 +236,7 @@ export default function SessionControl({
       type: 'transcription_session.update',
       session: {
         input_audio_transcription: {
-          language: getLanguageDisplayName(language),
+          language: `${getLanguageDisplayName(sourceLanguage)}`,
           prompt: '',
         },
       },

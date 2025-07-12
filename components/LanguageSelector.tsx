@@ -13,8 +13,8 @@ interface LanguageSelectorProps {
   onSelectLanguage?: (language: LanguageCode, position: 'left' | 'right') => void;
   style?: StyleProp<ViewStyle>;
   position?: BubblePosition; // New prop to control which bubble to show
-  leftLanguage: LanguageCode;   // Language for left bubble
-  rightLanguage: LanguageCode;  // Language for right bubble
+  sourceLanguage: LanguageCode;   // Language for left bubble
+  targetLanguage: LanguageCode;  // Language for right bubble
 }
 
 export default function LanguageSelector({ 
@@ -22,8 +22,8 @@ export default function LanguageSelector({
   onSelectLanguage,
   style,
   position = 'both',
-  leftLanguage,
-  rightLanguage
+  sourceLanguage,
+  targetLanguage
 }: LanguageSelectorProps) {
   const bubbleColor = useThemeColor({}, 'bubbleBackground');
   const textColor = useThemeColor({}, 'text');
@@ -61,13 +61,13 @@ export default function LanguageSelector({
 
   // Memoize the menu actions to avoid recreating them on every render
   const leftMenuActions = useMemo(() => 
-    generateMenuActions(leftLanguage, rightLanguage), 
-    [leftLanguage, rightLanguage]
+    generateMenuActions(sourceLanguage, targetLanguage), 
+    [sourceLanguage, targetLanguage]
   );
   
   const rightMenuActions = useMemo(() => 
-    generateMenuActions(rightLanguage, leftLanguage), 
-    [leftLanguage, rightLanguage]
+    generateMenuActions(targetLanguage, sourceLanguage), 
+    [sourceLanguage, targetLanguage]
   );
 
   return (
@@ -92,7 +92,7 @@ export default function LanguageSelector({
               actions={leftMenuActions}
             >
               <ThemedText style={[styles.languageTitle, { color: textColor }]}>
-                {getLanguageDisplayName(leftLanguage)} 
+                {getLanguageDisplayName(sourceLanguage)} 
                 <IconSymbol name="chevron.up.chevron.down" size={14} color={textColor} style={styles.iconSymbol} />
               </ThemedText>
             </MenuView>
@@ -120,7 +120,7 @@ export default function LanguageSelector({
               actions={rightMenuActions}
             >
               <ThemedText style={[styles.languageTitle, { color: textColor }]}>
-                {getLanguageDisplayName(rightLanguage)} 
+                {getLanguageDisplayName(targetLanguage)} 
                 <IconSymbol name="chevron.up.chevron.down" size={14} color={textColor} style={styles.iconSymbol} />
               </ThemedText>
             </MenuView>

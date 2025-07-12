@@ -9,7 +9,8 @@ import { LanguageCode, DEFAULT_LEFT_LANGUAGE, DEFAULT_RIGHT_LANGUAGE } from '../
 
 export default function TranscribeScreen() {
   const [transcript, setTranscript] = useState('');
-  const [language, setLanguage] = useState<LanguageCode>(DEFAULT_LEFT_LANGUAGE);
+  const [sourceLanguage, setsourceLanguage] = useState<LanguageCode>(DEFAULT_LEFT_LANGUAGE);
+  const [targetLanguage, settargetLanguage] = useState<LanguageCode>(DEFAULT_RIGHT_LANGUAGE);
   const colorScheme = useColorScheme();
   const backgroundColor = useThemeColor({}, 'background');
   const transcriptBackgroundColor = useThemeColor({}, 'transcriptContainer');
@@ -19,20 +20,48 @@ export default function TranscribeScreen() {
     <>
       <StatusBar style={colorScheme === 'dark' ? "light" : "dark"} />
       <SafeAreaView style={[styles.container, { backgroundColor }]}>
-        <View style={styles.leftLanguageContainer}>
+        <View style={styles.sourceLanguageContainer}>
           <LanguageSelector
             position="left"
-            leftLanguage={language}
-            rightLanguage={language} // Using same language for both props for compatibility
+            sourceLanguage={sourceLanguage}
+            targetLanguage={targetLanguage}
             onSelectLanguage={(lang, position) => {
-              setLanguage(lang);
+              if (position === 'left') {
+                // If trying to select the same language that's in the right bubble
+                if (lang === targetLanguage) {
+                  // Swap the languages
+                  settargetLanguage(sourceLanguage);
+                }
+                // Set the new left language
+                setsourceLanguage(lang);
+              }
+            }}
+          />
+        </View>
+
+        <View style={styles.targetLanguageContainer}>
+          <LanguageSelector
+            position="right"
+            sourceLanguage={sourceLanguage}
+            targetLanguage={targetLanguage}
+            onSelectLanguage={(lang, position) => {
+              if (position === 'right') {
+                // If trying to select the same language that's in the left bubble
+                if (lang === sourceLanguage) {
+                  // Swap the languages
+                  setsourceLanguage(targetLanguage);
+                }
+                // Set the new right language
+                settargetLanguage(lang);
+              }
             }}
           />
         </View>
         
         <View style={styles.buttonContainer}>
           <SessionControl 
-            language={language}
+            sourceLanguage={sourceLanguage}
+            targetLanguage={targetLanguage}
             onTranscriptUpdate={setTranscript}
           />
         </View>
@@ -52,14 +81,14 @@ const styles = StyleSheet.create({
     padding: 16,
     position: 'relative', // Make this the positioning reference
   },
-  leftLanguageContainer: {
+  sourceLanguageContainer: {
     position: 'absolute',
     top: 135,
-    left: 0,
+    left: 10,
     right: 0,
     alignItems: 'center',
   },
-  rightLanguageContainer: {
+  targetLanguageContainer: {
     position: 'absolute',
     top: 225,
     left: 100,
@@ -68,7 +97,7 @@ const styles = StyleSheet.create({
   },
   buttonContainer: {
     position: 'absolute',
-    top: 220,
+    top: 230,
     left: 0,
     right: 0,
     alignItems: 'center',
@@ -81,7 +110,7 @@ const styles = StyleSheet.create({
     borderRadius: 30,
     backgroundColor: 'rgba(30, 30, 30, 0.8)',
     width: '95%',
-    height: '40%', // Now this won't affect other components
+    height: '50%', // Now this won't affect other components
   },
   text: { 
     textAlign: 'center', 
