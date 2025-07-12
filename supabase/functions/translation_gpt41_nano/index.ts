@@ -1,6 +1,20 @@
 Deno.serve(async (req) => {
     try {
-        const r = await fetch("https://api.openai.com/v1/responses", {
+        const { transcript, sourceLanguage, targetLanguage } = await req.json();
+
+        if (!transcript || !sourceLanguage || !targetLanguage) {
+            return new Response(
+                JSON.stringify({
+                    error: "Missing required fields: transcript, sourceLanguage, targetLanguage"
+                }),
+                {
+                    status: 400,
+                    headers: { "Content-Type": "application/json" },
+                }
+            );
+        }
+
+        const r = await fetch("https://api.openai.com/v1/chat/completions", {
             method: "POST",
             headers: {
                 Authorization: `Bearer ${Deno.env.get("OPENAI_API_KEY")}`,
@@ -8,13 +22,22 @@ Deno.serve(async (req) => {
             },
             body: JSON.stringify({
                 model: "gpt-4.1-nano",
-                input: "response \"successful\"",
+                messages: [
+                    {
+                        role: "system",
+                        content: `You are a professional translator. Translate the following text from ${sourceLanguage} to ${targetLanguage}. Only return the translated text, no explanations or additional content. If you detect chinese language, your output should be traditional Chinese!`
+                    },
+                    {
+                        role: "user",
+                        content: transcript
+                    }
+                ],
+                max_tokens: 1000,
+                temperature: 0.1
             }),
         });
 
-        // Check if the OpenAI API response was successful
         if (!r.ok) {
-            // Try to extract error details from response
             let errorDetails;
             try {
                 errorDetails = await r.json();
@@ -27,7 +50,7 @@ Deno.serve(async (req) => {
             
             return new Response(
                 JSON.stringify({
-                    error: "Failed to create session",
+                    error: "Translation failed",
                     details: errorDetails,
                     status: r.status
                 }),
@@ -38,16 +61,19 @@ Deno.serve(async (req) => {
             );
         }
 
-        // Log successful response
         const responseData = await r.json();
-        console.log("OpenAI API response:", responseData);
+        const translatedText = responseData.choices[0]?.message?.content || "";
         
-        return new Response(JSON.stringify(responseData), {
+        return new Response(JSON.stringify({ 
+            translatedText,
+            originalText: transcript,
+            sourceLanguage,
+            targetLanguage
+        }), {
             status: 200,
             headers: { "Content-Type": "application/json" },
         });
     } catch (error) {
-        // Handle any unexpected errors
         console.error("Unexpected error:", error);
         
         return new Response(

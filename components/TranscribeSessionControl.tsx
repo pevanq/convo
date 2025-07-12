@@ -11,11 +11,13 @@ import {
 
 interface SessionControlProps {
   sourceLanguage: LanguageCode;
+  targetLanguage: LanguageCode; // Add targetLanguage prop
   onTranscriptUpdate: (transcript: string) => void;
 }
 
 export default function SessionControl({ 
   sourceLanguage, 
+  targetLanguage, // Add targetLanguage parameter
   onTranscriptUpdate 
 }: SessionControlProps) {
   const [isSessionActive, setIsSessionActive] = useState(false);
@@ -190,6 +192,27 @@ export default function SessionControl({
     console.log('Transcription session ended');
   }
 
+  // Add translation function
+  async function translateText(text: string) {
+    try {
+      const { data, error } = await supabase.functions.invoke('translation_gpt41_nano', {
+        body: {
+          transcript: text,
+          sourceLanguage: getLanguageDisplayName(sourceLanguage),
+          targetLanguage: getLanguageDisplayName(targetLanguage)
+        }
+      });
+
+      if (error) throw error;
+      
+      console.log('Translation response:', data);
+      return data.translatedText;
+    } catch (error) {
+      console.error('Translation failed:', error);
+      return null;
+    }
+  }
+
   // Attach event listeners to the data channel when a new one is created
   useEffect(() => {
     if (dataChannel) {
@@ -200,11 +223,21 @@ export default function SessionControl({
         
         // Handle different transcription events
         if (data.type === 'conversation.item.input_audio_transcription.completed') {
-          // Final transcription result
-          onTranscriptUpdate(data.transcript);
+          // Final transcription result - translate it
+          const originalText = data.transcript;
+          const translatedText = await translateText(originalText);
+          
+          if (translatedText) {
+            // Display both original and translated text
+            const displayText = `${originalText}\n${translatedText}`;
+            onTranscriptUpdate(displayText);
+          } else {
+            // Fallback to original text if translation fails
+            onTranscriptUpdate(originalText);
+          }
         } else if (data.type === 'conversation.item.input_audio_transcription.partial') {
-          // Partial/streaming transcription result
-          onTranscriptUpdate(data.transcript);
+          // For partial results, just show the original transcription
+          onTranscriptUpdate(`Transcribing: ${data.transcript}`);
         } else if (data.type === 'input_audio_buffer.speech_started') {
           console.log('Speech detection started');
         } else if (data.type === 'input_audio_buffer.speech_stopped') {
@@ -226,7 +259,7 @@ export default function SessionControl({
         enableContinuousAudioInput();
       });
     }
-  }, [dataChannel]);
+  }, [dataChannel, sourceLanguage, targetLanguage]); // Add dependencies
   
   // Function to create and send session update event
   const updateSession = () => {
