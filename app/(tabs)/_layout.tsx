@@ -30,14 +30,14 @@ export default function TabLayout() {
         name="transcribe"
         options={{
           title: 'Transcribe',
-          tabBarIcon: ({ color }) => <IconSymbol size={25} name="microphone.badge.ellipsis.fill" color={color} />,
+          tabBarIcon: ({ color }) => <IconSymbol size={28} name="waveform.and.person.filled" color={color} />,
         }}
       />
       <Tabs.Screen
         name="convo"
         options={{
           title: 'Convo',
-          tabBarIcon: ({ color }) => <IconSymbol size={30} name="person.2.wave.2.fill" color={color} />,
+          tabBarIcon: ({ color }) => <IconSymbol size={28} name="person.2.wave.2.fill" color={color} />,
         }}
       />
       <Tabs.Screen

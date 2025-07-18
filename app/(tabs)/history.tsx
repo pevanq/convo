@@ -14,7 +14,6 @@ id: string;
 title: string;
 lastMessage: string;
 timestamp: string;
-unread?: boolean;
 }
 
 const mockData: ChatItem[] = [
@@ -23,7 +22,6 @@ const mockData: ChatItem[] = [
     title: 'John Doe',
     lastMessage: 'Hey, how are you doing today?',
     timestamp: '2:30 PM',
-    unread: true,
 },
 {
     id: '2',
@@ -43,13 +41,12 @@ export default function HistoryScreen() {
 const backgroundColor = useThemeColor({}, 'background');
 const textColor = useThemeColor({}, 'text');
 const iconColor = useThemeColor({}, 'icon');
-const bubbleBackground = useThemeColor({}, 'bubbleBackground');
 
 const renderChatItem = ({ item }: { item: ChatItem }) => (
-    <TouchableOpacity style={[styles.chatItem, { backgroundColor: bubbleBackground }]}>
+    <TouchableOpacity style={[styles.chatItem, { backgroundColor: backgroundColor }]}>
         <View style={styles.chatContent}>
             <View style={styles.chatHeader}>
-                <Text style={[styles.title, { color: textColor }, item.unread && styles.unreadTitle]}>
+                <Text style={[styles.title, { color: textColor }]}>
                     {item.title}
                 </Text>
                 <Text style={[styles.timestamp, { color: iconColor }]}>{item.timestamp}</Text>
@@ -63,7 +60,7 @@ const renderChatItem = ({ item }: { item: ChatItem }) => (
 
 return (
     <SafeAreaView style={[styles.container, { backgroundColor }]}>
-        <View style={[styles.header, { backgroundColor: bubbleBackground, borderBottomColor: iconColor }]}>
+        <View style={[styles.header, { backgroundColor: backgroundColor, borderBottomColor: iconColor }]}>
             <Text style={[styles.headerTitle, { color: textColor }]}>History</Text>
         </View>
         <FlatList
@@ -114,19 +111,10 @@ title: {
     fontSize: 16,
     fontWeight: '400',
 },
-unreadTitle: {
-    fontWeight: '600',
-},
 timestamp: {
     fontSize: 14,
 },
 lastMessage: {
     fontSize: 14,
-},
-unreadIndicator: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    marginLeft: 8,
 },
 });

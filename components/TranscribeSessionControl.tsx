@@ -195,7 +195,7 @@ export default function SessionControl({
   // Add translation function
   async function translateText(text: string) {
     try {
-      const { data, error } = await supabase.functions.invoke('translation_gpt41_nano', {
+      const { data, error } = await supabase.functions.invoke('translation_gpt41_mini', {
         body: {
           transcript: text,
           sourceLanguage: getLanguageDisplayName(sourceLanguage),
@@ -269,6 +269,7 @@ export default function SessionControl({
       type: 'transcription_session.update',
       session: {
         input_audio_transcription: {
+          model: "gpt-4o-mini-transcribe",
           language: `${getLanguageDisplayName(sourceLanguage)}`,
           prompt: '',
         },

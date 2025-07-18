@@ -68,62 +68,6 @@ export default function SettingsScreen() {
             <IconSymbol name="chevron.right" size={18} color={iconColor} />
           </TouchableOpacity>
         </View>
-
-        {/* Uncomment the following sections to add more settings */}
-        {/* <View style={[styles.section, { backgroundColor: bubbleBackground }]}>
-          <Text style={[styles.sectionHeader, { color: textColor }]}>App</Text>
-          
-          <TouchableOpacity style={styles.settingItem}>
-            <View style={styles.settingContent}>
-              <IconSymbol name="bell.fill" size={22} color={iconColor} />
-              <Text style={[styles.settingText, { color: textColor }]}>Notifications</Text>
-            </View>
-            <IconSymbol name="chevron.right" size={18} color={iconColor} />
-          </TouchableOpacity>
-          
-          <View style={styles.separator} />
-          
-          <TouchableOpacity style={styles.settingItem}>
-            <View style={styles.settingContent}>
-              <IconSymbol name="lock.fill" size={22} color={iconColor} />
-              <Text style={[styles.settingText, { color: textColor }]}>Privacy</Text>
-            </View>
-            <IconSymbol name="chevron.right" size={18} color={iconColor} />
-          </TouchableOpacity>
-        </View>
-
-        <View style={[styles.section, { backgroundColor: bubbleBackground }]}>
-          <Text style={[styles.sectionHeader, { color: textColor }]}>About</Text>
-          
-          <TouchableOpacity style={styles.settingItem}>
-            <View style={styles.settingContent}>
-              <IconSymbol name="info.circle.fill" size={22} color={iconColor} />
-              <Text style={[styles.settingText, { color: textColor }]}>App Info</Text>
-            </View>
-            <IconSymbol name="chevron.right" size={18} color={iconColor} />
-          </TouchableOpacity>
-          
-          <View style={styles.separator} />
-          
-          <TouchableOpacity style={styles.settingItem}>
-            <View style={styles.settingContent}>
-              <IconSymbol name="doc.text.fill" size={22} color={iconColor} />
-              <Text style={[styles.settingText, { color: textColor }]}>Terms of Service</Text>
-            </View>
-            <IconSymbol name="chevron.right" size={18} color={iconColor} />
-          </TouchableOpacity>
-          
-          <View style={styles.separator} />
-          
-          <TouchableOpacity style={styles.settingItem}>
-            <View style={styles.settingContent}>
-              <IconSymbol name="hand.raised.fill" size={22} color={iconColor} />
-              <Text style={[styles.settingText, { color: textColor }]}>Privacy Policy</Text>
-            </View>
-            <IconSymbol name="chevron.right" size={18} color={iconColor} />
-          </TouchableOpacity>
-        </View> */}
-
       </ScrollView>
     </SafeAreaView>
   );

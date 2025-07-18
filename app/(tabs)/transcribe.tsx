@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { SafeAreaView, StyleSheet, View, Text } from 'react-native';
+import { SafeAreaView, StyleSheet, View, Text, ScrollView } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from '../../hooks/useColorScheme';
 import { useThemeColor } from '../../hooks/useThemeColor';
@@ -67,7 +67,13 @@ export default function TranscribeScreen() {
         </View>
         
         <View style={[styles.transcriptContainer, { backgroundColor: transcriptBackgroundColor }]}>
-          <Text style={[styles.text, { color: textColor }]}>{transcript}</Text>
+          <ScrollView 
+            style={styles.scrollView}
+            contentContainerStyle={styles.scrollContent}
+            showsVerticalScrollIndicator={true}
+          >
+            <Text style={[styles.text, { color: textColor }]}>{transcript}</Text>
+          </ScrollView>
         </View>
       </SafeAreaView>
     </>
@@ -111,6 +117,13 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(30, 30, 30, 0.8)',
     width: '95%',
     height: '50%', // Now this won't affect other components
+  },
+  scrollView: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    justifyContent: 'flex-start',
   },
   text: { 
     textAlign: 'center', 

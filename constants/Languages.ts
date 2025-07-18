@@ -10,12 +10,13 @@ export interface Language {
 
 // Define all available languages
 export const LANGUAGES: Language[] = [
-  { code: 'en', displayName: 'English' },
   { code: 'zh-Hant', displayName: 'Chinese' },
-  { code: 'es', displayName: 'Spanish' },
+  { code: 'en', displayName: 'English' },
   { code: 'fr', displayName: 'French' },
   { code: 'ja', displayName: 'Japanese' },
   { code: 'ko', displayName: 'Korean' },
+  { code: 'pt', displayName: 'Portuguese' },
+  { code: 'es', displayName: 'Spanish' },
 ];
 
 // Helper function to get a language by code
