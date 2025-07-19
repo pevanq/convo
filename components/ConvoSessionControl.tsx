@@ -196,11 +196,11 @@ export default function SessionControl({
       // Append new server events to the list
       dataChannel.addEventListener('message', async (e: any) => {
         const data = JSON.parse(e.data);
-        console.log('dataChannel message', data);
         setEvents((prev) => [data, ...prev]);
         // Get transcript.
         if (data.type === 'response.audio_transcript.done') {
           onTranscriptUpdate(data.transcript);
+          console.log('Transcript updated:', data.transcript);
         }
       });
 

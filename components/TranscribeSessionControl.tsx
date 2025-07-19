@@ -11,14 +11,16 @@ import {
 
 interface SessionControlProps {
   sourceLanguage: LanguageCode;
-  targetLanguage: LanguageCode; // Add targetLanguage prop
+  targetLanguage: LanguageCode;
   onTranscriptUpdate: (transcript: string) => void;
+  onClearTranscript: () => void;
 }
 
 export default function SessionControl({ 
   sourceLanguage, 
-  targetLanguage, // Add targetLanguage parameter
-  onTranscriptUpdate 
+  targetLanguage,
+  onTranscriptUpdate,
+  onClearTranscript
 }: SessionControlProps) {
   const [isSessionActive, setIsSessionActive] = useState(false);
   const [isConnecting, setIsConnecting] = useState(false);
@@ -101,7 +103,7 @@ export default function SessionControl({
 
       const baseUrl = 'https://api.openai.com/v1/realtime';
       
-      console.log('Sending SDP offer:', offer.sdp);
+      console.log('Sending SDP offer');
       
       // Send SDP offer to create and establish the transcription session
       const sdpResponse = await fetch(`${baseUrl}`, {
@@ -120,7 +122,7 @@ export default function SessionControl({
       }
 
       const sdpText = await sdpResponse.text();
-      console.log('Received SDP answer:', sdpText);
+      console.log('Received SDP answer');
       
       // Validate that we received a non-empty SDP response
       if (!sdpText || sdpText.trim().length === 0) {
@@ -132,7 +134,7 @@ export default function SessionControl({
         sdp: sdpText,
       };
       
-      console.log('Setting remote description with answer:', answer);
+      console.log('Setting remote description with answer');
       await pc.setRemoteDescription(answer);
 
       peerConnection.current = pc;
@@ -188,7 +190,7 @@ export default function SessionControl({
     setIsConnecting(false);
     setDataChannel(null);
     peerConnection.current = null;
-    onTranscriptUpdate(''); // Clear transcript when ending session
+    onClearTranscript(); // Clear transcript when ending session
     console.log('Transcription session ended');
   }
 
@@ -235,9 +237,6 @@ export default function SessionControl({
             // Fallback to original text if translation fails
             onTranscriptUpdate(originalText);
           }
-        } else if (data.type === 'conversation.item.input_audio_transcription.partial') {
-          // For partial results, just show the original transcription
-          onTranscriptUpdate(`Transcribing: ${data.transcript}`);
         } else if (data.type === 'input_audio_buffer.speech_started') {
           console.log('Speech detection started');
         } else if (data.type === 'input_audio_buffer.speech_stopped') {
@@ -259,8 +258,8 @@ export default function SessionControl({
         enableContinuousAudioInput();
       });
     }
-  }, [dataChannel, sourceLanguage, targetLanguage]); // Add dependencies
-  
+  }, [dataChannel, sourceLanguage, targetLanguage]);
+
   // Function to create and send session update event
   const updateSession = () => {
     if (!dataChannel || !isSessionActive) return;
