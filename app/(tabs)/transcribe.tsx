@@ -15,8 +15,8 @@ interface TranscriptEntry {
 
 export default function TranscribeScreen() {
   const [transcriptEntries, setTranscriptEntries] = useState<TranscriptEntry[]>([]);
-  const [sourceLanguage, setsourceLanguage] = useState<LanguageCode>(DEFAULT_LEFT_LANGUAGE);
-  const [targetLanguage, settargetLanguage] = useState<LanguageCode>(DEFAULT_RIGHT_LANGUAGE);
+  const [sourceLanguage, setSourceLanguage] = useState<LanguageCode>(DEFAULT_LEFT_LANGUAGE);
+  const [targetLanguage, setTargetLanguage] = useState<LanguageCode>(DEFAULT_RIGHT_LANGUAGE);
   const scrollViewRef = useRef<ScrollView>(null);
   const colorScheme = useColorScheme();
   const backgroundColor = useThemeColor({}, 'background');
@@ -63,13 +63,7 @@ export default function TranscribeScreen() {
             targetLanguage={targetLanguage}
             onSelectLanguage={(lang, position) => {
               if (position === 'left') {
-                // If trying to select the same language that's in the right bubble
-                if (lang === targetLanguage) {
-                  // Swap the languages
-                  settargetLanguage(sourceLanguage);
-                }
-                // Set the new left language
-                setsourceLanguage(lang);
+                setSourceLanguage(lang);
               }
             }}
           />
@@ -82,13 +76,7 @@ export default function TranscribeScreen() {
             targetLanguage={targetLanguage}
             onSelectLanguage={(lang, position) => {
               if (position === 'right') {
-                // If trying to select the same language that's in the left bubble
-                if (lang === sourceLanguage) {
-                  // Swap the languages
-                  setsourceLanguage(targetLanguage);
-                }
-                // Set the new right language
-                settargetLanguage(lang);
+                setTargetLanguage(lang);
               }
             }}
           />
@@ -137,7 +125,6 @@ export default function TranscribeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
     padding: 16,
     position: 'relative', // Make this the positioning reference
   },
@@ -170,7 +157,7 @@ const styles = StyleSheet.create({
     borderRadius: 30,
     backgroundColor: 'rgba(30, 30, 30, 0.8)',
     width: '95%',
-    height: '50%', // Now this won't affect other components
+    height: '53%',
   },
   scrollView: {
     flex: 1,
@@ -181,22 +168,21 @@ const styles = StyleSheet.create({
   },
   text: { 
     textAlign: 'center', 
-    fontSize: 20, 
+    fontSize: 18, 
     color: '#ffffff',
-    lineHeight: 28,
+    lineHeight: 25,
     marginVertical: 10,
   },
   placeholderText: {
     textAlign: 'center',
     fontSize: 16,
     color: '#888888',
-    fontStyle: 'italic',
     marginTop: 10,
   },
   divider: {
     height: 1,
     backgroundColor: '#444444',
-    marginVertical: 15,
+    marginVertical: 10,
     width: '100%',
   },
 });

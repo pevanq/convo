@@ -9,51 +9,51 @@ SafeAreaView,
 } from 'react-native';
 import { useThemeColor } from '@/hooks/useThemeColor';
 
-interface ChatItem {
+interface historyItem {
 id: string;
 title: string;
-lastMessage: string;
 timestamp: string;
+duration: string;
 }
 
-const mockData: ChatItem[] = [
+const mockData: historyItem[] = [
 {
     id: '1',
-    title: 'John Doe',
-    lastMessage: 'Hey, how are you doing today?',
-    timestamp: '2:30 PM',
+    title: 'New Conversation',
+    timestamp: '2025-01-01 14:30',
+    duration: '00:15:30',
 },
 {
     id: '2',
-    title: 'Sarah Wilson',
-    lastMessage: 'Thanks for the help yesterday!',
-    timestamp: '1:15 PM',
+    title: 'New Conversation',
+    timestamp: '2025-01-01 13:15',
+    duration: '00:10:00',
 },
 {
     id: '3',
-    title: 'Mike Johnson',
-    lastMessage: 'See you at the meeting tomorrow',
-    timestamp: 'Yesterday',
+    title: 'New Transcription',
+    timestamp: '2025-01-01 12:00',
+    duration: '00:05:00',
 },
 ];
 
-export default function HistoryScreen() {
+export default function historyScreen() {
 const backgroundColor = useThemeColor({}, 'background');
 const textColor = useThemeColor({}, 'text');
 const iconColor = useThemeColor({}, 'icon');
 
-const renderChatItem = ({ item }: { item: ChatItem }) => (
-    <TouchableOpacity style={[styles.chatItem, { backgroundColor: backgroundColor }]}>
-        <View style={styles.chatContent}>
-            <View style={styles.chatHeader}>
-                <Text style={[styles.title, { color: textColor }]}>
-                    {item.title}
-                </Text>
-                <Text style={[styles.timestamp, { color: iconColor }]}>{item.timestamp}</Text>
-            </View>
-            <Text style={[styles.lastMessage, { color: iconColor }]} numberOfLines={1}>
-                {item.lastMessage}
+const renderHistoryItem = ({ item }: { item: historyItem }) => (
+    <TouchableOpacity style={[styles.historyItem, { backgroundColor: backgroundColor }]}>
+        <View style={styles.historyContent}>
+            <Text style={[styles.title, { color: textColor }]}>
+                {item.title}
             </Text>
+            <View style={styles.messageRow}>
+                <Text style={[styles.duration, { color: iconColor }]} numberOfLines={1}>
+                    {item.timestamp}
+                </Text>
+                <Text style={[styles.timestamp, { color: iconColor }]}>{item.duration}</Text>
+            </View>
         </View>
     </TouchableOpacity>
 );
@@ -65,7 +65,7 @@ return (
         </View>
         <FlatList
             data={mockData}
-            renderItem={renderChatItem}
+            renderItem={renderHistoryItem}
             keyExtractor={(item) => item.id}
             style={styles.list}
             showsVerticalScrollIndicator={false}
@@ -90,7 +90,7 @@ headerTitle: {
 list: {
     flex: 1,
 },
-chatItem: {
+historyItem: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
@@ -98,10 +98,16 @@ chatItem: {
     borderBottomWidth: 0.5,
     borderBottomColor: 'rgba(150, 150, 150, 0.2)',
 },
-chatContent: {
+historyContent: {
     flex: 1,
 },
-chatHeader: {
+messageRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 4,
+},
+historyHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -109,12 +115,14 @@ chatHeader: {
 },
 title: {
     fontSize: 16,
-    fontWeight: '400',
+    fontWeight: 'bold',
 },
 timestamp: {
     fontSize: 14,
 },
-lastMessage: {
+duration: {
     fontSize: 14,
+    flex: 1,
+    marginRight: 8,
 },
 });
