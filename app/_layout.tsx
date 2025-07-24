@@ -9,6 +9,8 @@ import 'react-native-reanimated';
 import { supabase } from '../utils/supabase';
 
 import { useColorScheme } from '@/hooks/useColorScheme';
+import useNetworkStatus from '@/hooks/useNetworkStatus';
+import OfflineScreen from '@/components/OfflineScreen';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
@@ -51,6 +53,7 @@ export default function RootLayout() {
   const colorScheme = useColorScheme();
   const [user, setUser] = useState<any>(null);
   const [authInitialized, setAuthInitialized] = useState(false);
+  const { isConnected, isInternetReachable, checkConnection } = useNetworkStatus();
   const [loaded] = useFonts({
     SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
   });
@@ -88,6 +91,19 @@ export default function RootLayout() {
 
   if (!loaded || !authInitialized) {
     return null;
+  }
+
+  // Check if we have network connectivity
+  const hasConnection = isConnected && isInternetReachable;
+  
+  // Show offline screen if no internet connection
+  if (hasConnection === false) {
+    return (
+      <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+        <OfflineScreen onRetry={checkConnection} />
+        <StatusBar style="auto" />
+      </ThemeProvider>
+    );
   }
 
   return (
