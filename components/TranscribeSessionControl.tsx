@@ -24,6 +24,8 @@ export default function SessionControl({
 }: SessionControlProps) {
   const [isSessionActive, setIsSessionActive] = useState(false);
   const [isConnecting, setIsConnecting] = useState(false);
+  const [currentSessionId, setCurrentSessionId] = useState<string | null>(null);
+  const [fullTranscript, setFullTranscript] = useState('');
   const [events, setEvents] = useState<any[]>([]);
   const [dataChannel, setDataChannel] = useState<null | ReturnType<
     RTCPeerConnection['createDataChannel']
@@ -72,12 +74,9 @@ export default function SessionControl({
       // Add local audio track for microphone input
       const ms = await mediaDevices.getUserMedia({
         audio: {
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true,
           sampleRate: 24000,
           channelCount: 1
-        },
+        } as any,
       });
       
       // Disable video for voice-only transcription
@@ -145,31 +144,44 @@ export default function SessionControl({
   }
 
   async function startSession() {
-    // If already connecting or active, don't start another session
     if (isConnecting || isSessionActive) {
       return;
     }
     
     setIsConnecting(true);
-    
+    onClearTranscript();
+    setFullTranscript('');
+
     try {
-      console.log('Getting ephemeral key...');
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('User not authenticated');
+
+      const { data, error } = await supabase
+        .from('transcription_sessions')
+        .insert({
+          user_id: user.id,
+          start_time: new Date().toISOString(),
+          source_language: sourceLanguage,
+          target_language: targetLanguage,
+        })
+        .select('id')
+        .single();
+
+      if (error) throw error;
+      setCurrentSessionId(data.id);
+
       const { ephemeralKey } = await getEphemeralKey();
-      
-      // Step 2: Establish WebRTC connection (this creates the session)
-      console.log('Establishing WebRTC connection...');
       await establishWebRTCConnection(ephemeralKey);
-      
+
       console.log('Session started successfully');
     } catch (error) {
       console.error('Failed to start session:', error);
+      setIsConnecting(false); // Only set to false on error
       stopSession();
-      setIsConnecting(false); // Only set false if there was an error
     }
   }
 
-  // Stop current session, clean up peer connection and data channel
-  function stopSession() {
+  async function stopSession() {
     if (dataChannel) {
       dataChannel.close();
     }
@@ -177,24 +189,50 @@ export default function SessionControl({
       peerConnection.current.close();
     }
     
-    // Stop all media tracks
     if (localMediaStream) {
-      localMediaStream.getTracks().forEach((track: any) => {
-        track.stop();
-      });
+      localMediaStream.getTracks().forEach((track) => track.stop());
       setLocalMediaStream(null);
     }
 
     InCallManager.stop();
+
+    if (currentSessionId) {
+      const { data: session, error: fetchError } = await supabase
+        .from('transcription_sessions')
+        .select('start_time')
+        .eq('id', currentSessionId)
+        .single();
+
+      if (fetchError) {
+        console.error('Error fetching session start time:', fetchError);
+      } else {
+        const startTime = new Date(session.start_time);
+        const endTime = new Date();
+        const duration = (endTime.getTime() - startTime.getTime()) / 1000; // in seconds
+
+        const { error: updateError } = await supabase
+          .from('transcription_sessions')
+          .update({
+            end_time: endTime.toISOString(),
+            duration: `${Math.round(duration)} seconds`,
+          })
+          .eq('id', currentSessionId);
+
+        if (updateError) {
+          console.error('Failed to update session:', updateError);
+        }
+      }
+    }
+
     setIsSessionActive(false);
     setIsConnecting(false);
     setDataChannel(null);
     peerConnection.current = null;
-    onClearTranscript(); // Clear transcript when ending session
+    setCurrentSessionId(null);
     console.log('Transcription session ended');
   }
 
-  // Add translation function
+  // Translation function
   async function translateText(text: string) {
     try {
       const { data, error } = await supabase.functions.invoke('translation_gpt41_mini', {
@@ -225,30 +263,49 @@ export default function SessionControl({
         
         // Handle different transcription events
         if (data.type === 'conversation.item.input_audio_transcription.completed') {
-          // Final transcription result - translate it
-          const originalText = data.transcript;
-          const translatedText = await translateText(originalText);
+          console.log('Transcription completed:', data);
           
-          if (translatedText) {
-            // Display both original and translated text
-            const displayText = `${originalText}\n${translatedText}`;
-            onTranscriptUpdate(displayText);
+          const sourceText = data.transcript;
+          const targetText = await translateText(sourceText);
+          
+          let displayText = '';
+          if (targetText) {
+            displayText = `${sourceText}\n${targetText}`;
           } else {
-            // Fallback to original text if translation fails
-            onTranscriptUpdate(originalText);
+            displayText = `${sourceText}\nTranslation failed`;
           }
-        } else if (data.type === 'input_audio_buffer.speech_started') {
-          console.log('Speech detection started');
-        } else if (data.type === 'input_audio_buffer.speech_stopped') {
-          console.log('Speech detection stopped');
+          
+          onTranscriptUpdate(displayText);
+          setFullTranscript(prev => prev + (prev ? '\n\n' : '') + displayText);
+
+          // Save transcription response to database
+          if (currentSessionId && data.usage) {
+            try {
+              const { error } = await supabase
+                .from('transcription_server_responses')
+                .insert({
+                  session_id: currentSessionId,
+                  input_tokens: data.usage.input_tokens,
+                  output_tokens: data.usage.output_tokens,
+                  total_tokens: data.usage.total_tokens,
+                  transcription_text: data.transcript
+                });
+              
+              if (error) {
+                console.error('Failed to save transcription response:', error);
+              }
+            } catch (error) {
+              console.error('Error saving transcription to database:', error);
+            }
+          }
         } else if (data.type === 'error') {
           console.error('Transcription error:', data.error);
         }
       });
 
-      // Set session active when the data channel is opened
       dataChannel.addEventListener('open', () => {
         setIsSessionActive(true);
+        setIsConnecting(false);
         setEvents([]);
         
         // Send client session configuration
@@ -295,7 +352,7 @@ export default function SessionControl({
     <>
       {isSessionActive ? (
         <StartConvoButton
-          title="Stop Transcription"
+          title="End Transcription"
           onPress={stopSession}
           disabled={false}
         />

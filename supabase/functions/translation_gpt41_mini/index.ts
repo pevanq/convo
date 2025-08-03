@@ -62,6 +62,7 @@ Deno.serve(async (req) => {
         }
 
         const responseData = await r.json();
+        console.log("Translation response:", responseData);
         const translatedText = responseData.choices[0]?.message?.content || "";
         
         return new Response(JSON.stringify({ 

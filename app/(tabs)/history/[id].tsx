@@ -24,7 +24,7 @@ export default function SessionDetailScreen() {
     if (id) {
       const fetchSession = async () => {
         const { data, error } = await supabase
-          .from('transcription_sessions')
+          .from('transcription_server_responses')
           .select('id, transcription_text, translation_text')
           .eq('id', id)
           .single();
