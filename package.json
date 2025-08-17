@@ -24,7 +24,7 @@
     "@react-navigation/bottom-tabs": "^7.2.0",
     "@react-navigation/native": "^7.0.14",
     "@rneui/themed": "^4.0.0-rc.8",
-    "@supabase/supabase-js": "^2.49.1",
+    "@supabase/supabase-js": "^2.55.0",
     "date-fns": "^4.1.0",
     "expo": "~52.0.46",
     "expo-auth-session": "~6.0.3",
