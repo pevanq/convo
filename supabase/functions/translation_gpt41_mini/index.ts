@@ -1,14 +1,44 @@
+import { createClient } from 'npm:@supabase/supabase-js@2'
+
 Deno.serve(async (req) => {
     try {
-        const { transcript, sourceLanguage, targetLanguage } = await req.json();
+        const { session_id, transcript, sourceLanguage, targetLanguage } = await req.json();
 
-        if (!transcript || !sourceLanguage || !targetLanguage) {
+        if (!session_id || !transcript || !sourceLanguage || !targetLanguage) {
             return new Response(
                 JSON.stringify({
-                    error: "Missing required fields: transcript, sourceLanguage, targetLanguage"
+                    error: "Missing required fields: session_id, transcript, sourceLanguage, targetLanguage"
                 }),
                 {
                     status: 400,
+                    headers: { "Content-Type": "application/json" },
+                }
+            );
+        }
+
+        // Create Supabase client with service role for auth
+        const supabase = createClient(
+            Deno.env.get('SUPABASE_URL') ?? '',
+            Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+            {
+                global: {
+                    headers: { Authorization: req.headers.get('Authorization') ?? '' },
+                },
+            }
+        );
+
+        // Get the authenticated user
+        const { data: { user }, error: authError } = await supabase.auth.getUser();
+
+        if (authError || !user) {
+            console.error("Authentication error:", authError);
+            return new Response(
+                JSON.stringify({
+                    error: "Authentication required",
+                    details: authError?.message || "User not authenticated"
+                }),
+                {
+                    status: 401,
                     headers: { "Content-Type": "application/json" },
                 }
             );
@@ -25,7 +55,7 @@ Deno.serve(async (req) => {
                 messages: [
                     {
                         role: "system",
-                        content: `You are a professional translator. Translate the following text from ${sourceLanguage} to ${targetLanguage}. Only return the translated text, no explanations or additional content. If you detect chinese language, your output should be traditional Chinese!`
+                        content: `You are a translator. Translate the provided text from ${sourceLanguage} to ${targetLanguage}. If you detect chinese language, your output should be traditional Chinese!`
                     },
                     {
                         role: "user",
@@ -62,14 +92,37 @@ Deno.serve(async (req) => {
         }
 
         const responseData = await r.json();
-        console.log("Translation response:", responseData);
+        console.log("OpenAI response:", responseData);
         const translatedText = responseData.choices[0]?.message?.content || "";
-        
-        return new Response(JSON.stringify({ 
-            translatedText,
-            originalText: transcript,
-            sourceLanguage,
-            targetLanguage
+
+        // Insert translation response into database with authenticated user_id
+        const { error: dbError } = await supabase
+            .from('translation_server_response')
+            .insert({
+                user_id: user.id,  // Include the authenticated user's ID
+                session_id: session_id,
+                input_tokens: responseData.usage?.prompt_tokens || null,
+                output_tokens: responseData.usage?.completion_tokens || null,
+                total_tokens: responseData.usage?.total_tokens || null,
+                translation_text: translatedText
+            });
+
+        if (dbError) {
+            console.error("Database insert error:", dbError);
+            return new Response(
+                JSON.stringify({
+                    error: "Failed to save translation",
+                    details: dbError.message
+                }),
+                {
+                    status: 500,
+                    headers: { "Content-Type": "application/json" },
+                }
+            );
+        }
+
+        return new Response(JSON.stringify({
+                translatedText,
         }), {
             status: 200,
             headers: { "Content-Type": "application/json" },
@@ -80,7 +133,7 @@ Deno.serve(async (req) => {
         return new Response(
             JSON.stringify({
                 error: "Internal server error",
-                message: error.message || "An unexpected error occurred",
+                message: error instanceof Error ? error.message : "An unexpected error occurred",
             }),
             {
                 status: 500,

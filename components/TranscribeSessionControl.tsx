@@ -215,6 +215,7 @@ export default function SessionControl({
           .update({
             end_time: endTime.toISOString(),
             duration: `${Math.round(duration)} seconds`,
+            session_all_text: fullTranscript
           })
           .eq('id', currentSessionId);
 
@@ -233,25 +234,50 @@ export default function SessionControl({
   }
 
   // Translation function
-  async function translateText(text: string) {
+  async function translateText(sourceText: string) {
     try {
       const { data, error } = await supabase.functions.invoke('translation_gpt41_mini', {
         body: {
-          transcript: text,
+          session_id: currentSessionId,
+          transcript: sourceText,
           sourceLanguage: getLanguageDisplayName(sourceLanguage),
           targetLanguage: getLanguageDisplayName(targetLanguage)
         }
       });
 
       if (error) throw error;
-      
-      console.log('Translation response:', data);
+      console.log('Translation completed:', data);
       return data.translatedText;
     } catch (error) {
       console.error('Translation failed:', error);
       return null;
     }
   }
+
+  const saveTranscriptionResponse = async (data: any) => {
+    if (!currentSessionId || !data.usage) return;
+    
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('User not authenticated');
+
+      const { error } = await supabase
+        .from('transcription_server_responses')
+        .insert({
+          user_id: user.id,
+          session_id: currentSessionId,
+          input_tokens: data.usage.input_tokens,
+          output_tokens: data.usage.output_tokens,
+          total_tokens: data.usage.total_tokens,
+          transcription_text: data.transcript
+        });
+      
+      if (error) throw error;
+      console.log('Transcription response saved successfully');
+    } catch (error) {
+      console.error('Failed to save transcription response:', error);
+    }
+  };
 
   // Attach event listeners to the data channel when a new one is created
   useEffect(() => {
@@ -278,26 +304,8 @@ export default function SessionControl({
           onTranscriptUpdate(displayText);
           setFullTranscript(prev => prev + (prev ? '\n\n' : '') + displayText);
 
-          // Save transcription response to database
-          if (currentSessionId && data.usage) {
-            try {
-              const { error } = await supabase
-                .from('transcription_server_responses')
-                .insert({
-                  session_id: currentSessionId,
-                  input_tokens: data.usage.input_tokens,
-                  output_tokens: data.usage.output_tokens,
-                  total_tokens: data.usage.total_tokens,
-                  transcription_text: data.transcript
-                });
-              
-              if (error) {
-                console.error('Failed to save transcription response:', error);
-              }
-            } catch (error) {
-              console.error('Error saving transcription to database:', error);
-            }
-          }
+          await saveTranscriptionResponse(data);
+
         } else if (data.type === 'error') {
           console.error('Transcription error:', data.error);
         }

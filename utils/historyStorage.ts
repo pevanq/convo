@@ -5,7 +5,7 @@ interface Session {
   id: string;
   start_time: string;
   duration: string;
-  transcription_text: string;
+  session_name: string;
   user_id: string;
 }
 
@@ -43,7 +43,7 @@ export class HistoryStorage {
     try {
       const { data, error } = await supabase
         .from('transcription_sessions')
-        .select('id, start_time, duration, transcription_text, user_id')
+        .select('id, start_time, duration, session_name, user_id')
         .eq('user_id', userId)
         .order('start_time', { ascending: false });
 

@@ -7,8 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 interface Session {
   id: string;
-  transcription_text: string;
-  translation_text: string;
+  session_all_text: string;
 }
 
 export default function SessionDetailScreen() {
@@ -24,8 +23,8 @@ export default function SessionDetailScreen() {
     if (id) {
       const fetchSession = async () => {
         const { data, error } = await supabase
-          .from('transcription_server_responses')
-          .select('id, transcription_text, translation_text')
+          .from('transcription_sessions')
+          .select('id, session_all_text')
           .eq('id', id)
           .single();
 
@@ -67,7 +66,7 @@ export default function SessionDetailScreen() {
         <Text style={[styles.headerTitle, { color: textColor }]}>Details</Text>
       </View>
       <ScrollView contentContainerStyle={styles.contentContainer}>
-        <Text style={[styles.text, { color: textColor }]}>{session.transcription_text}</Text>
+        <Text style={[styles.text, { color: textColor }]}>{session.session_all_text}</Text>
       </ScrollView>
     </SafeAreaView>
   );

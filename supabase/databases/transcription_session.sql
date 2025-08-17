@@ -3,14 +3,14 @@ create table public.transcription_sessions (
   user_id uuid not null,
   start_time timestamp with time zone not null,
   end_time timestamp with time zone null,
-  source_lang text not null,
-  target_lang text null,
-  transcription_text text null,
-  translation_text text null,
+  source_language text not null,
+  target_language text null,
   duration interval null,
   created_at timestamp with time zone null default now(),
   updated_at timestamp with time zone null default now(),
-  tokens numeric null,
+  session_total_tokens smallint null,
+  session_name text null,
+  session_all_text text null,
   constraint sessions_pkey primary key (id)
 ) TABLESPACE pg_default;
 
