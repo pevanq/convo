@@ -67,7 +67,13 @@ export default function ConvoScreen() {
         </View>
         
         <View style={[styles.transcriptContainer, { backgroundColor: transcriptBackgroundColor }]}>
-          <Text style={[styles.text, { color: textColor }]}>{transcript}</Text>
+          {transcript ? (
+            <Text style={[styles.text, { color: textColor }]}>{transcript}</Text>
+          ) : (
+            <Text style={[styles.placeholderText]}>
+              Start conversation to see results here
+            </Text>
+          )}
         </View>
       </SafeAreaView>
     </>
@@ -117,5 +123,11 @@ const styles = StyleSheet.create({
     fontSize: 20, 
     color: '#ffffff',
     lineHeight: 28,
+  },
+  placeholderText: {
+    textAlign: 'center',
+    fontSize: 16,
+    color: '#999999',
+    lineHeight: 24,
   },
 });

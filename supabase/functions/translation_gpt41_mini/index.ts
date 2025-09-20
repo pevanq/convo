@@ -1,144 +1,96 @@
-import { createClient } from 'npm:@supabase/supabase-js@2'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const supabase = createClient(
+  Deno.env.get('SUPABASE_URL') ?? '',
+  Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+);
 
 Deno.serve(async (req) => {
-    try {
-        const { session_id, transcript, sourceLanguage, targetLanguage } = await req.json();
-
-        if (!session_id || !transcript || !sourceLanguage || !targetLanguage) {
-            return new Response(
-                JSON.stringify({
-                    error: "Missing required fields: session_id, transcript, sourceLanguage, targetLanguage"
-                }),
-                {
-                    status: 400,
-                    headers: { "Content-Type": "application/json" },
-                }
-            );
-        }
-
-        // Create Supabase client with service role for auth
-        const supabase = createClient(
-            Deno.env.get('SUPABASE_URL') ?? '',
-            Deno.env.get('SUPABASE_ANON_KEY') ?? '',
-            {
-                global: {
-                    headers: { Authorization: req.headers.get('Authorization') ?? '' },
-                },
-            }
-        );
-
-        // Get the authenticated user
-        const { data: { user }, error: authError } = await supabase.auth.getUser();
-
-        if (authError || !user) {
-            console.error("Authentication error:", authError);
-            return new Response(
-                JSON.stringify({
-                    error: "Authentication required",
-                    details: authError?.message || "User not authenticated"
-                }),
-                {
-                    status: 401,
-                    headers: { "Content-Type": "application/json" },
-                }
-            );
-        }
-
-        const r = await fetch("https://api.openai.com/v1/chat/completions", {
-            method: "POST",
-            headers: {
-                Authorization: `Bearer ${Deno.env.get("OPENAI_API_KEY")}`,
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-                model: "gpt-4.1-mini",
-                messages: [
-                    {
-                        role: "system",
-                        content: `You are a translator. Translate the provided text from ${sourceLanguage} to ${targetLanguage}. If you detect chinese language, your output should be traditional Chinese!`
-                    },
-                    {
-                        role: "user",
-                        content: transcript
-                    }
-                ],
-                max_tokens: 1000,
-                temperature: 0.1
-            }),
-        });
-
-        if (!r.ok) {
-            let errorDetails;
-            try {
-                errorDetails = await r.json();
-                console.log("OpenAI API error details:", errorDetails);
-            } catch {
-                errorDetails = { message: "Failed to parse error response" };
-            }
-            
-            console.error(`OpenAI API error: ${r.status}`, errorDetails);
-            
-            return new Response(
-                JSON.stringify({
-                    error: "Translation failed",
-                    details: errorDetails,
-                    status: r.status
-                }),
-                {
-                    status: r.status,
-                    headers: { "Content-Type": "application/json" },
-                }
-            );
-        }
-
-        const responseData = await r.json();
-        console.log("OpenAI response:", responseData);
-        const translatedText = responseData.choices[0]?.message?.content || "";
-
-        // Insert translation response into database with authenticated user_id
-        const { error: dbError } = await supabase
-            .from('translation_server_response')
-            .insert({
-                user_id: user.id,  // Include the authenticated user's ID
-                session_id: session_id,
-                input_tokens: responseData.usage?.prompt_tokens || null,
-                output_tokens: responseData.usage?.completion_tokens || null,
-                total_tokens: responseData.usage?.total_tokens || null,
-                translation_text: translatedText
-            });
-
-        if (dbError) {
-            console.error("Database insert error:", dbError);
-            return new Response(
-                JSON.stringify({
-                    error: "Failed to save translation",
-                    details: dbError.message
-                }),
-                {
-                    status: 500,
-                    headers: { "Content-Type": "application/json" },
-                }
-            );
-        }
-
-        return new Response(JSON.stringify({
-                translatedText,
-        }), {
-            status: 200,
-            headers: { "Content-Type": "application/json" },
-        });
-    } catch (error) {
-        console.error("Unexpected error:", error);
-        
-        return new Response(
-            JSON.stringify({
-                error: "Internal server error",
-                message: error instanceof Error ? error.message : "An unexpected error occurred",
-            }),
-            {
-                status: 500,
-                headers: { "Content-Type": "application/json" },
-            }
-        );
+  try {
+    const { session_id, transcript, sourceLanguage, targetLanguage } = await req.json();
+    
+    // Get user from auth header
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) {
+      return new Response(JSON.stringify({ error: 'Authorization required' }), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json' }
+      });
     }
+
+    // Verify user token
+    const token = authHeader.replace('Bearer ', '');
+    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
+    
+    if (authError || !user) {
+      return new Response(JSON.stringify({ error: 'Invalid authorization' }), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+
+    // Call OpenAI for translation
+    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${Deno.env.get('OPENAI_API_KEY')}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'gpt-4o-mini',
+        messages: [
+          {
+            role: 'system',
+            content: `Translate the following text from ${sourceLanguage} to ${targetLanguage}. Provide only the translation without any additional text.`
+          },
+          {
+            role: 'user',
+            content: transcript
+          }
+        ],
+        temperature: 0.3
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error(`OpenAI API error: ${response.status}`);
+    }
+
+    const data = await response.json();
+    const translatedText = data.choices[0].message.content;
+
+    // Save translation response to database
+    const { error: saveError } = await supabase
+      .from('translation_server_response')
+      .insert({
+        user_id: user.id,
+        session_id,
+        original_text: transcript,
+        translated_text: translatedText,
+        source_language: sourceLanguage,
+        target_language: targetLanguage,
+        input_tokens: data.usage.prompt_tokens,
+        output_tokens: data.usage.completion_tokens,
+        total_tokens: data.usage.total_tokens
+      });
+
+    if (saveError) {
+      console.error('Failed to save translation:', saveError);
+    }
+
+    return new Response(JSON.stringify({ translatedText }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' }
+    });
+
+  } catch (error) {
+    console.error('Translation error:', error);
+    return new Response(JSON.stringify({ 
+      error: 'Translation failed',
+      message: error.message 
+    }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  }
 });

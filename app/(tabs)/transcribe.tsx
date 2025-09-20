@@ -112,6 +112,7 @@ export default function TranscribeScreen() {
             ))}
             {transcriptEntries.length === 0 && (
               <Text style={[styles.placeholderText]}>
+                The left one is THEIR language,{"\n"}and the right one is YOUR language.{"\n\n"}
                 Start transcription to see results here
               </Text>
             )}

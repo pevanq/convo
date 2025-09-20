@@ -9,7 +9,7 @@ Deno.serve(async (req) => {
             body: JSON.stringify({
                 input_audio_transcription: {
                     model: "gpt-4o-mini-transcribe",
-                    language: "",
+                    language: "en",
                     prompt: "",
                 },
                 turn_detection: {

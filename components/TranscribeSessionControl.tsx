@@ -155,20 +155,17 @@ export default function SessionControl({
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('User not authenticated');
+      
+      const { data: sessionResponse, error: sessionError } = await supabase.functions.invoke('transcription_session', {
+        body: {
+          action: 'start_session',
+          sourceLanguage,
+          targetLanguage,
+        }
+      });
 
-      const { data, error } = await supabase
-        .from('transcription_sessions')
-        .insert({
-          user_id: user.id,
-          start_time: new Date().toISOString(),
-          source_language: sourceLanguage,
-          target_language: targetLanguage,
-        })
-        .select('id')
-        .single();
-
-      if (error) throw error;
-      setCurrentSessionId(data.id);
+      if (sessionError) throw sessionError;
+      setCurrentSessionId(sessionResponse.sessionId);
 
       const { ephemeralKey } = await getEphemeralKey();
       await establishWebRTCConnection(ephemeralKey);
@@ -176,7 +173,7 @@ export default function SessionControl({
       console.log('Session started successfully');
     } catch (error) {
       console.error('Failed to start session:', error);
-      setIsConnecting(false); // Only set to false on error
+      setIsConnecting(false);
       stopSession();
     }
   }
@@ -197,31 +194,21 @@ export default function SessionControl({
     InCallManager.stop();
 
     if (currentSessionId) {
-      const { data: session, error: fetchError } = await supabase
-        .from('transcription_sessions')
-        .select('start_time')
-        .eq('id', currentSessionId)
-        .single();
+      try {
+        // Call server-side function to end session
+        const { error } = await supabase.functions.invoke('transcription_session', {
+          body: {
+            action: 'end_session',
+            sessionId: currentSessionId,
+            fullTranscript
+          }
+        });
 
-      if (fetchError) {
-        console.error('Error fetching session start time:', fetchError);
-      } else {
-        const startTime = new Date(session.start_time);
-        const endTime = new Date();
-        const duration = (endTime.getTime() - startTime.getTime()) / 1000; // in seconds
-
-        const { error: updateError } = await supabase
-          .from('transcription_sessions')
-          .update({
-            end_time: endTime.toISOString(),
-            duration: `${Math.round(duration)} seconds`,
-            session_all_text: fullTranscript
-          })
-          .eq('id', currentSessionId);
-
-        if (updateError) {
-          console.error('Failed to update session:', updateError);
+        if (error) {
+          console.error('Failed to update session:', error);
         }
+      } catch (error) {
+        console.error('Error ending session:', error);
       }
     }
 
@@ -258,19 +245,15 @@ export default function SessionControl({
     if (!currentSessionId || !data.usage) return;
     
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error('User not authenticated');
-
-      const { error } = await supabase
-        .from('transcription_server_responses')
-        .insert({
-          user_id: user.id,
-          session_id: currentSessionId,
-          input_tokens: data.usage.input_tokens,
-          output_tokens: data.usage.output_tokens,
-          total_tokens: data.usage.total_tokens,
-          transcription_text: data.transcript
-        });
+      // Call server-side function to save transcription
+      const { error } = await supabase.functions.invoke('transcription_session', {
+        body: {
+          action: 'save_transcription',
+          sessionId: currentSessionId,
+          usage: data.usage,
+          transcript: data.transcript
+        }
+      });
       
       if (error) throw error;
       console.log('Transcription response saved successfully');
