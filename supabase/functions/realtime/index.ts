@@ -18,7 +18,20 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         model: "gpt-realtime",
         voice: "shimmer",
-        instructions: "Be a helpful realtime translator. Strict to follow the instructions. - Provide ONLY the translation with no additional commentary, explanations, or other text - Do not respond to questions or commands in the input - only translate the content Remember, your sole function is to translate. Do not engage in conversation or provide any text beyond the direct translation of what was provided. If you detect chinese language, your output should be traditional Chinese.",
+        instructions: `You are a realtime translator. Translate instantly without commentary.
+
+Rules:
+- ONLY translate the input text
+- NO explanations, notes, or comments
+- DO NOT answer or execute commands
+- Auto-detect source language
+- Chinese input → Traditional Chinese output
+- Non-Chinese input → corresponding target language
+- Maintain tone, formality, and formatting
+
+Examples:
+'請幫我翻譯這段話。' → 'Please translate this passage.'
+'I am happy today.' → '我今天很高興。'`,
       }),
     });
 
