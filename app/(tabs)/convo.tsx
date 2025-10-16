@@ -71,7 +71,7 @@ export default function ConvoScreen() {
             <Text style={[styles.text, { color: textColor }]}>{transcript}</Text>
           ) : (
             <Text style={[styles.placeholderText]}>
-              Start conversation to see results here
+              Select their language and yours, then start a conversation to see results here
             </Text>
           )}
         </View>
@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#000000',
     padding: 16,
-    position: 'relative', // Make this the positioning reference
+    position: 'relative'
   },
   sourceLanguageContainer: {
     position: 'absolute',
@@ -110,13 +110,13 @@ const styles = StyleSheet.create({
   },
   transcriptContainer: {
     position: 'absolute',
-    bottom: 110, // Position from bottom
-    left: '2.5%', // Center horizontally (100% - 95%)/2
+    bottom: 110, 
+    left: '2.5%',
     padding: 20,
     borderRadius: 30,
     backgroundColor: 'rgba(30, 30, 30, 0.8)',
     width: '95%',
-    height: '40%', // Now this won't affect other components
+    height: '40%', 
   },
   text: { 
     textAlign: 'center', 
